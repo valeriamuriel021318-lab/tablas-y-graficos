@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lectura de tablas y gráficos estadísticos — Con Vale Muriel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Patrick+Hand&family=Rubik+Bubbles&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1e1e24;
+      --cream-bg: #fcf4dc;
+      --cream-card: #fff8e7;
+      --grid-soft: rgba(224, 198, 148, 0.72);
+      --peach: #fca378;
+      --peach-deep: #f2845c;
+      --butter: #ffe58f;
+      --mint: #c9e29b;
+      --lavender: #d6c5eb;
+      --sky: #bdd7e7;
+      --blush: #f7b8c8;
+      --sage: #2d8a56;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      color: var(--ink);
+      background-color: #f4e7c5;
+      overflow-x: hidden;
+    }
+
+    /* Fondo crema cálido cuadriculado pastel (sin blanco puro) */
+    .notebook-bg {
+      background-color: var(--cream-bg);
+      background-image:
+        linear-gradient(to right, var(--grid-soft) 1.5px, transparent 1.5px),
+        linear-gradient(to bottom, var(--grid-soft) 1.5px, transparent 1.5px);
+      background-size: 34px 34px;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', cursive, sans-serif;
+    }
+
+    .font-bubble {
+      font-family: 'Rubik Bubbles', 'Fredoka', cursive, sans-serif;
+    }
+
+    .font-cute {
+      font-family: 'Patrick Hand', cursive, sans-serif;
+    }
+
+    .doodle-card {
+      background: rgba(255, 249, 234, 0.96);
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 5px 0px rgba(30, 30, 36, 0.16);
+      border-radius: 24px;
+    }
+
+    .cute-panel {
+      background: #fffdf7;
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 5px 0px rgba(30, 30, 36, 0.13);
+      border-radius: 28px;
+    }
+
+    /* Marco tierno con borde punteado lila */
+    .kawaii-dashed-box {
+      background: #fffdf8;
+      border: 4px solid #ffe28a;
+      outline: 3px dashed #d6bce8;
+      outline-offset: -10px;
+      border-radius: 32px;
+      box-shadow: 0 8px 20px rgba(224, 185, 120, 0.2);
+    }
+
+    /* Tipografía tierna limpia, gruesa y con sombra suave estilo sticker */
+    .title-cute {
+      color: #fca378;
+      -webkit-text-stroke: 2px #e67e51;
+      paint-order: stroke fill;
+      text-shadow:
+        0 4px 0 #e67e51,
+        0 9px 22px rgba(30, 30, 36, 0.14);
+      letter-spacing: 0.01em;
+    }
+
+    .cover-creator-badge {
+      background: linear-gradient(135deg, #ffe58f 0%, #ffd269 100%);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink), 0 10px 20px rgba(242, 132, 92, 0.22);
+      color: var(--ink);
+    }
+
+    .cover-title-halo {
+      background: radial-gradient(circle, rgba(255, 250, 232, 0.92) 0%, rgba(255, 248, 231, 0.68) 58%, rgba(252, 244, 220, 0) 80%);
+    }
+
+    .subtitle-cute {
+      background-color: #ffe58f;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 4px 0px #1e1e24;
+      color: var(--ink);
+    }
+
+    .slide-enter {
+      animation: fadeSlide 0.28s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Contenedor que reserva el tamaño exacto escalado en proporción 16:9 */
+    .stage-viewport {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      flex-shrink: 0;
+    }
+
+    /* Lienzo fijo 16:9 (1280 x 720) que escala proporcionalmente en cualquier pantalla */
+    .slide-stage {
+      width: 1280px;
+      height: 720px;
+      aspect-ratio: 16 / 9;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: top left;
+      overflow: hidden;
+    }
+
+    /* Garantizar distribución panorámica 16:9 incluso en paneles de vista previa estrechos */
+    .slide-stage .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .slide-stage .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .slide-stage .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .slide-stage .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .slide-stage .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .slide-stage .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .slide-stage .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .slide-stage .lg\:col-span-5 { grid-column: span 5 / span 5; }
+    .slide-stage .lg\:col-span-6 { grid-column: span 6 / span 6; }
+    .slide-stage .lg\:col-span-7 { grid-column: span 7 / span 7; }
+    .slide-stage .md\:col-span-2 { grid-column: span 2 / span 2; }
+    .slide-stage .sm\:inline-block { display: inline-block; }
+    .slide-stage .lg\:text-5xl { font-size: 2.75rem; line-height: 1.1; }
+    .slide-stage .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .slide-stage .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .slide-stage .sm\:text-lg { font-size: 1.125rem; line-height: 1.65rem; }
+    .slide-stage .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+
+    /* Modo grabación limpia 16:9 */
+    body.recording-mode header,
+    body.recording-mode footer {
+      display: none !important;
+    }
+
+    body.recording-mode #touchZone {
+      padding: 8px !important;
+    }
+  </style>
+</head>
+<body class="notebook-bg h-screen overflow-hidden flex flex-col justify-between select-none sm:select-auto">
+
+  <!-- Barra superior de navegación de diapositivas -->
+  <header class="w-full bg-[#fcf4dc]/95 backdrop-blur border-b-2 border-[#1e1e24] px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#fca378] text-[#1e1e24] font-display font-bold border-2 border-[#1e1e24] text-sm">
+        ♥
+      </span>
+      <span class="font-display font-bold text-sm sm:text-base text-[#1e1e24] truncate">
+        Lectura de tablas y gráficos estadísticos
+      </span>
+      <span class="px-2 py-0.5 rounded-full bg-[#c9e29b] border-2 border-[#1e1e24] font-display text-xs font-bold text-[#1e1e24]">
+        16:9
+      </span>
+    </div>
+
+    <!-- Selector rápido de diapositiva -->
+    <div class="flex items-center gap-1.5 sm:gap-2 font-cute">
+      <button
+        id="prevBtn"
+        type="button"
+        aria-label="Diapositiva anterior"
+        class="px-3 py-1 rounded-2xl bg-[#fff8e7] hover:bg-[#ffe58f] active:translate-y-0.5 text-[#1e1e24] font-bold text-base border-2 border-[#1e1e24] transition cursor-pointer"
+      >
+        ← Anterior
+      </button>
+
+      <div class="px-3 py-1 rounded-2xl bg-[#bdd7e7]/65 border-2 border-[#1e1e24] text-sm sm:text-base font-bold text-[#1e1e24]">
+        <span id="slideCounter">1 / 24</span>
+      </div>
+
+      <select
+        id="slideJump"
+        aria-label="Ir a diapositiva"
+        class="hidden md:block px-2.5 py-1 rounded-2xl bg-[#fff8e7] text-[#1e1e24] font-bold text-sm sm:text-base border-2 border-[#1e1e24] cursor-pointer"
+      ></select>
+
+      <button
+        id="nextBtn"
+        type="button"
+        aria-label="Siguiente diapositiva"
+        class="px-3 py-1 rounded-2xl bg-[#fca378] hover:bg-[#ffe58f] active:translate-y-0.5 text-[#1e1e24] font-bold text-base border-2 border-[#1e1e24] transition cursor-pointer"
+      >
+        Siguiente →
+      </button>
+
+      <button
+        id="recordModeBtn"
+        type="button"
+        title="Maximizar lienzo 16:9 para grabar"
+        class="px-3 py-1 rounded-2xl bg-[#d6c5eb] hover:bg-[#ffe58f] active:translate-y-0.5 text-[#1e1e24] font-bold text-sm sm:text-base border-2 border-[#1e1e24] transition cursor-pointer"
+      >
+        ⛶ Modo 16:9
+      </button>
+    </div>
+  </header>
+
+  <!-- Escenario principal centrado con relación exacta 16:9 -->
+  <main id="touchZone" class="flex-1 min-h-0 w-full flex items-center justify-center p-2 sm:p-4 overflow-hidden relative">
+    <button
+      id="exitRecordBtn"
+      type="button"
+      class="hidden fixed top-3 right-3 z-50 px-3 py-1 rounded-full bg-[#fff8e7]/90 hover:bg-[#ffe58f] text-[#1e1e24] font-cute font-bold text-sm border-2 border-[#1e1e24] shadow cursor-pointer opacity-40 hover:opacity-100 transition"
+    >
+      ✕ Salir (Esc)
+    </button>
+
+    <div id="stageViewport" class="stage-viewport">
+      <div id="slideContainer" class="slide-stage doodle-card notebook-bg px-10 py-7 flex flex-col justify-between">
+        <!-- El contenido de cada diapositiva se inyecta aquí -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Pie minimalista con atajos -->
+  <footer class="w-full bg-[#fcf4dc]/95 border-t border-[#e2cfa6] px-4 py-1.5 text-center text-sm text-slate-700 font-cute shrink-0">
+    Formato <strong>16:9</strong> · Usa las flechas <kbd class="px-1.5 py-0.5 bg-[#fff8e7] border border-slate-500 rounded font-bold">←</kbd> <kbd class="px-1.5 py-0.5 bg-[#fff8e7] border border-slate-500 rounded font-bold">→</kbd> o el botón <strong>Modo 16:9</strong> para grabar.
+  </footer>
+
+  <script>
+    /**
+     * Manchas pastel suaves en las 4 esquinas para las diapositivas internas
+     */
+    const PASTEL_BLOBS = `
+      <svg class="pointer-events-none absolute -top-10 -left-10 w-48 h-48 sm:w-64 sm:h-64 z-0 opacity-90" viewBox="0 0 200 200" aria-hidden="true">
+        <path fill="#b8d0df" d="M48,-68C62,-59,73,-44,79,-28C85,-12,86,6,80,22C74,38,61,52,46,62C31,72,14,78,-3,79C-20,80,-38,76,-52,66C-66,56,-76,40,-80,23C-84,6,-82,-12,-74,-28C-66,-44,-52,-58,-37,-67C-22,-76,-6,-80,10,-79C26,-78,34,-77,48,-68Z" transform="translate(90 90)" />
+      </svg>
+      <svg class="pointer-events-none absolute -top-10 -right-10 w-44 h-44 sm:w-56 sm:h-56 z-0 opacity-90" viewBox="0 0 200 200" aria-hidden="true">
+        <path fill="#ffe28a" d="M42,-60C55,-52,66,-41,72,-27C78,-13,79,4,74,19C69,34,58,47,45,56C32,65,16,70,0,71C-16,72,-33,69,-46,60C-59,51,-68,36,-73,20C-78,4,-79,-13,-73,-28C-67,-43,-54,-56,-40,-64C-26,-72,-11,-75,3,-74C17,-73,29,-68,42,-60Z" transform="translate(112 86)" />
+      </svg>
+      <svg class="pointer-events-none absolute -bottom-12 -left-10 w-44 h-44 sm:w-56 sm:h-56 z-0 opacity-90" viewBox="0 0 200 200" aria-hidden="true">
+        <path fill="#cde09b" d="M44,-62C58,-54,70,-42,76,-27C82,-12,82,6,76,22C70,38,58,52,44,61C30,70,13,74,-4,75C-21,76,-38,73,-52,63C-66,53,-77,37,-81,20C-85,3,-82,-15,-74,-30C-66,-45,-53,-57,-39,-65C-25,-73,-10,-77,4,-76C18,-75,30,-70,44,-62Z" transform="translate(86 118)" />
+      </svg>
+      <svg class="pointer-events-none absolute -bottom-10 -right-10 w-48 h-48 sm:w-64 sm:h-64 z-0 opacity-90" viewBox="0 0 200 200" aria-hidden="true">
+        <path fill="#dcc6e8" d="M46,-65C60,-57,71,-44,77,-29C83,-14,84,3,79,19C74,35,63,49,49,59C35,69,18,75,1,76C-16,77,-33,73,-47,64C-61,55,-72,41,-78,25C-84,9,-85,-9,-79,-25C-73,-41,-60,-55,-45,-63C-30,-71,-13,-73,3,-73C19,-73,32,-73,46,-65Z" transform="translate(114 114)" />
+      </svg>
+    `;
+
+    /**
+     * Ilustraciones tiernas estilo mochi (idénticas al diseño aprobado de la serie)
+     */
+    const CUTE_ART = {
+      coverBlobs: `
+        <svg class="pointer-events-none absolute -top-10 -left-10 w-56 h-56 sm:w-72 sm:h-72 z-0" viewBox="0 0 200 200" aria-hidden="true">
+          <path fill="#d8c3e8" d="M46.5,-66.8C60.7,-58.6,73,-46.3,79.5,-31.4C86,-16.5,86.7,1,81.4,16.7C76.1,32.4,64.8,46.3,51.2,56.8C37.6,67.3,21.7,74.4,4.9,76.4C-11.9,78.4,-29.6,75.3,-43.9,66.2C-58.2,57.1,-69.1,42,-74.8,25.1C-80.5,8.2,-81,-10.5,-74.4,-26.4C-67.8,-42.3,-54.1,-55.4,-39.1,-63.7C-24.1,-72,-7.8,-75.5,8.3,-75.6C24.4,-75.7,32.3,-75,46.5,-66.8Z" transform="translate(92 92)" />
+        </svg>
+        <svg class="pointer-events-none absolute -top-8 -right-8 w-44 h-44 sm:w-56 sm:h-56 z-0" viewBox="0 0 200 200" aria-hidden="true">
+          <path fill="#cde09b" d="M40.5,-58.7C53.2,-51.2,64.7,-41.2,71.2,-28.6C77.7,-16,79.2,-0.8,75.3,13.1C71.4,27,62.1,39.6,50.5,49.4C38.9,59.2,25,66.2,10.1,69.5C-4.8,72.8,-20.7,72.4,-34.6,66.1C-48.5,59.8,-60.4,47.6,-67.4,33.1C-74.4,18.6,-76.5,1.8,-72.5,-13.4C-68.5,-28.6,-58.4,-42.2,-45.8,-50C-33.2,-57.8,-18.1,-59.8,-2.4,-56.5C13.3,-53.2,27.8,-66.2,40.5,-58.7Z" transform="translate(112 84)" />
+        </svg>
+        <svg class="pointer-events-none absolute -bottom-10 -left-10 w-48 h-48 sm:w-64 sm:h-64 z-0" viewBox="0 0 200 200" aria-hidden="true">
+          <path fill="#ffe28a" d="M43.8,-61.4C57.5,-53.3,69.8,-42.2,76.1,-28.4C82.4,-14.6,82.7,1.9,77.6,16.8C72.5,31.7,62,45,49.2,54.8C36.4,64.6,21.3,70.9,5.5,72.6C-10.3,74.3,-26.8,71.4,-40.7,63.3C-54.6,55.2,-65.9,41.9,-72.1,26.5C-78.3,11.1,-79.4,-6.4,-73.7,-21.4C-68,-36.4,-55.5,-48.9,-41.4,-57.3C-27.3,-65.7,-11.6,-70,2.2,-73C16,-76,30.1,-69.5,43.8,-61.4Z" transform="translate(84 118)" />
+        </svg>
+        <svg class="pointer-events-none absolute -bottom-10 -right-10 w-56 h-56 sm:w-72 sm:h-72 z-0" viewBox="0 0 200 200" aria-hidden="true">
+          <path fill="#b8d0df" d="M46.2,-65.3C59.8,-57.4,70.7,-44.5,76.8,-29.6C82.9,-14.7,84.2,2.2,79.5,17.5C74.8,32.8,64.1,46.5,51,56.6C37.9,66.7,22.4,73.2,6.2,74.9C-10,76.6,-26.9,73.5,-41.2,65.3C-55.5,57.1,-67.2,43.8,-73.6,28.3C-80,12.8,-81.1,-4.9,-75.4,-20.2C-69.7,-35.5,-57.2,-48.4,-43.1,-56.5C-29,-64.6,-13.3,-67.9,1.6,-70.1C16.5,-72.3,32.6,-73.2,46.2,-65.3Z" transform="translate(115 115)" />
+        </svg>
+      `,
+
+      coverAlarmAndPad: `
+        <svg class="w-36 h-28 sm:w-52 sm:h-40 lg:w-60 lg:h-44 overflow-visible" viewBox="0 0 230 170" aria-hidden="true">
+          <g transform="translate(8, 20)">
+            <path d="M12,26 C4,14 16,4 28,12 L34,18 Z" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M84,26 C92,14 80,4 68,12 L62,18 Z" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="42" y="10" width="12" height="6" rx="3" fill="#f79c74" stroke="#1e1e24" stroke-width="2.4"/>
+            <path d="M24,92 L15,108 L29,98 Z" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M72,92 L81,108 L67,98 Z" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="48" cy="58" r="40" fill="#f9d877" stroke="#1e1e24" stroke-width="2.8"/>
+            <circle cx="48" cy="58" r="31" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.4"/>
+            <line x1="48" y1="31" x2="48" y2="35" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="48" y1="81" x2="48" y2="85" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="21" y1="58" x2="25" y2="58" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="71" y1="58" x2="75" y2="58" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="48" y1="58" x2="51" y2="38" stroke="#f79c74" stroke-width="2.8" stroke-linecap="round"/>
+            <line x1="48" y1="58" x2="58" y2="69" stroke="#f79c74" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="48" cy="58" r="3" fill="#1e1e24"/>
+          </g>
+          <g transform="translate(114, 10)">
+            <polygon points="8,44 72,24 94,86 30,108" fill="#f79c74" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <polygon points="12,38 76,18 100,76 34,102" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <g transform="translate(56, 2) rotate(14)">
+              <rect x="0" y="0" width="17" height="78" rx="2" fill="#cde09b" stroke="#1e1e24" stroke-width="2.4"/>
+              <line x1="0" y1="12" x2="6" y2="12" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="22" x2="5" y2="22" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="32" x2="6" y2="32" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="42" x2="5" y2="42" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="52" x2="6" y2="52" stroke="#1e1e24" stroke-width="1.8"/>
+              <line x1="0" y1="62" x2="5" y2="62" stroke="#1e1e24" stroke-width="1.8"/>
+            </g>
+            <g transform="translate(46, 0) rotate(-8)">
+              <rect x="0" y="10" width="9" height="58" fill="#f9d877" stroke="#1e1e24" stroke-width="2.4"/>
+              <rect x="0" y="0" width="9" height="10" rx="2" fill="#f79c74" stroke="#1e1e24" stroke-width="2.4"/>
+              <polygon points="0,68 9,68 4.5,80" fill="#fce4b8" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="3,76 6,76 4.5,80" fill="#1e1e24"/>
+            </g>
+          </g>
+        </svg>
+      `,
+
+      coverRocketPencilBuddy: `
+        <svg class="w-44 h-34 sm:w-60 sm:h-46 lg:w-68 lg:h-52 overflow-visible" viewBox="0 0 245 185" aria-hidden="true">
+          <polygon points="30,36 33,44 42,44 35,49 37,57 30,52 23,57 25,49 18,44 27,44" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="184,28 187,36 196,36 189,41 191,49 184,44 177,49 179,41 172,36 181,36" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="118,136 121,143 129,143 123,148 125,155 118,150 111,155 113,148 107,143 115,143" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="34,62 36,66 40,66 37,69 38,73 34,70 30,73 31,69 28,66 32,66" fill="#1e1e24"/>
+          <polygon points="188,58 190,62 194,62 191,65 192,69 188,66 184,69 185,65 182,62 186,62" fill="#1e1e24"/>
+          <path d="M188,118 L203,120 C206,110 218,110 221,118 C230,118 234,128 228,135 C231,143 221,150 213,145 C206,150 197,144 199,136 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="196" cy="108" r="3" fill="#ffffff" stroke="#1e1e24" stroke-width="2.2"/>
+          <circle cx="192" cy="146" r="3.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.2"/>
+          <circle cx="226" cy="153" r="3.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.2"/>
+          <g transform="translate(46, 86) rotate(13)">
+            <rect x="24" y="0" width="96" height="30" fill="#e6afc6" stroke="#1e1e24" stroke-width="2.6"/>
+            <line x1="24" y1="10" x2="120" y2="10" stroke="#d594b0" stroke-width="2"/>
+            <line x1="24" y1="20" x2="120" y2="20" stroke="#d594b0" stroke-width="2"/>
+            <rect x="120" y="0" width="16" height="30" fill="#cfd4d8" stroke="#1e1e24" stroke-width="2.6"/>
+            <line x1="128" y1="0" x2="128" y2="30" stroke="#1e1e24" stroke-width="2.2"/>
+            <path d="M136,0 L146,0 C153,0 156,6 156,15 C156,24 153,30 146,30 L136,30 Z" fill="#f3aac5" stroke="#1e1e24" stroke-width="2.6"/>
+            <polygon points="24,0 24,30 0,15" fill="#fde3a7" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <polygon points="8,10 8,20 0,15" fill="#1e1e24"/>
+          </g>
+          <g transform="translate(64, 12)">
+            <path d="M56,66 C74,64 88,74 88,88 C88,96 81,104 74,102 C69,101 69,92 71,86 L54,84 C49,90 41,90 40,83 C39,76 47,68 56,66 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <ellipse cx="46" cy="46" rx="38" ry="34" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+            <path d="M36,76 C36,85 48,86 50,77" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linecap="round"/>
+            <g transform="translate(68, 15) rotate(22)">
+              <path d="M0,0 C-12,-10 -18,2 -6,9 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M4,2 C16,-6 20,8 6,12 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="2" cy="4" r="3.6" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.2"/>
+            </g>
+            <circle cx="32" cy="50" r="2.8" fill="#1e1e24"/>
+            <circle cx="56" cy="52" r="2.8" fill="#1e1e24"/>
+            <ellipse cx="24" cy="56" rx="5.5" ry="3.2" fill="#f6adc6"/>
+            <ellipse cx="64" cy="58" rx="5.5" ry="3.2" fill="#f6adc6"/>
+            <path d="M41,56 Q44,61 48,57" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      `,
+
+      coverProtractorBuddy: `
+        <svg class="w-40 h-38 sm:w-56 sm:h-52 lg:w-64 lg:h-56 overflow-visible" viewBox="0 0 220 200" aria-hidden="true">
+          <polygon points="22,110 26,118 35,118 28,124 30,133 22,127 14,133 16,124 9,118 18,118" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.3" stroke-linejoin="round"/>
+          <polygon points="164,160 168,168 177,168 170,174 172,183 164,177 156,183 158,174 151,168 160,168" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.3" stroke-linejoin="round"/>
+          <polygon points="154,68 157,74 163,74 158,78 160,84 154,80 148,84 150,78 145,74 151,74" fill="#1e1e24"/>
+          <polygon points="36,136 39,142 45,142 40,146 42,152 36,148 30,152 32,146 27,142 33,142" fill="#1e1e24"/>
+          <polygon points="152,136 155,142 161,142 156,146 158,152 152,148 146,152 148,146 143,142 149,142" fill="#1e1e24"/>
+          <g transform="translate(38, 14)">
+            <path d="M36,92 L34,154 C34,165 48,167 53,159 Q58,153 63,159 C68,167 82,165 82,154 L80,92 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <ellipse cx="58" cy="54" rx="45" ry="40" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+            <g transform="translate(88, 20) rotate(28)">
+              <path d="M-2,0 C-16,-12 -22,4 -7,11 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M4,2 C18,-8 23,8 7,13 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="1" cy="4" r="4.2" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4"/>
+            </g>
+            <circle cx="42" cy="61" r="3" fill="#1e1e24"/>
+            <circle cx="74" cy="61" r="3" fill="#1e1e24"/>
+            <ellipse cx="33" cy="68" rx="6" ry="3.4" fill="#f6adc6"/>
+            <ellipse cx="83" cy="68" rx="6" ry="3.4" fill="#f6adc6"/>
+            <path d="M54,68 Q58,74 62,68" fill="none" stroke="#1e1e24" stroke-width="2.5" stroke-linecap="round"/>
+            <g transform="translate(48, 122) rotate(36)">
+              <path d="M-38,12 A38,38 0 0,1 38,12 Z" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M-21,5 A21,21 0 0,1 21,5 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <line x1="-28" y1="12" x2="-28" y2="7" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="-18" y1="12" x2="-18" y2="8" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="-8" y1="12" x2="-8" y2="7" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="2" y1="12" x2="2" y2="8" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="12" y1="12" x2="12" y2="7" stroke="#1e1e24" stroke-width="2"/>
+              <line x1="22" y1="12" x2="22" y2="8" stroke="#1e1e24" stroke-width="2"/>
+            </g>
+            <ellipse cx="28" cy="116" rx="7.5" ry="6" transform="rotate(-15 28 116)" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+            <ellipse cx="78" cy="122" rx="7.5" ry="6" transform="rotate(15 78 122)" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+          </g>
+        </svg>
+      `,
+
+      coverDeskCaddyBooks: `
+        <svg class="w-44 h-36 sm:w-60 sm:h-48 lg:w-72 lg:h-56 overflow-visible" viewBox="0 0 250 195" aria-hidden="true">
+          <g transform="translate(94, 16) rotate(-6)">
+            <rect x="0" y="12" width="10" height="68" fill="#f9d877" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="0" y="0" width="10" height="12" rx="3" fill="#cde09b" stroke="#1e1e24" stroke-width="2.4"/>
+            <line x1="0" y1="12" x2="10" y2="12" stroke="#1e1e24" stroke-width="2.4"/>
+          </g>
+          <g transform="translate(124, 6) rotate(7)">
+            <rect x="0" y="0" width="22" height="88" rx="2" fill="#f9d877" stroke="#1e1e24" stroke-width="2.4"/>
+            <line x1="0" y1="12" x2="7" y2="12" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="22" x2="5" y2="22" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="32" x2="7" y2="32" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="42" x2="5" y2="42" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="52" x2="7" y2="52" stroke="#1e1e24" stroke-width="1.8"/>
+            <line x1="0" y1="62" x2="5" y2="62" stroke="#1e1e24" stroke-width="1.8"/>
+          </g>
+          <g transform="translate(148, 16)">
+            <rect x="14" y="52" width="10" height="36" rx="3" transform="rotate(20 19 70)" fill="#f9d877" stroke="#1e1e24" stroke-width="2.4"/>
+            <circle cx="34" cy="34" r="27" fill="#dcc6e8" stroke="#1e1e24" stroke-width="2.4"/>
+            <circle cx="34" cy="34" r="22" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2"/>
+          </g>
+          <path d="M84,78 L166,78 L164,122 C163,134 152,140 138,140 L112,140 C98,140 87,134 86,122 Z" fill="#dcc6e8" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <rect x="56" y="140" width="174" height="20" rx="3" fill="#f9d877" stroke="#1e1e24" stroke-width="2.6"/>
+          <rect x="74" y="147" width="156" height="7" rx="3" fill="#d9edf7" stroke="#1e1e24" stroke-width="2"/>
+          <rect x="38" y="160" width="192" height="28" rx="4" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.6"/>
+          <ellipse cx="82" cy="174" rx="22" ry="5.5" fill="#cde09b" stroke="#1e1e24" stroke-width="2"/>
+          <line x1="184" y1="160" x2="184" y2="188" stroke="#1e1e24" stroke-width="2.2"/>
+          <line x1="196" y1="160" x2="196" y2="188" stroke="#1e1e24" stroke-width="2.2"/>
+        </svg>
+      `,
+
+      cutePencilBuddy: `
+        <svg class="w-28 h-28 sm:w-34 sm:h-34 overflow-visible" viewBox="0 0 150 145" aria-hidden="true">
+          <polygon points="18,86 22,94 31,94 24,99 26,108 18,102 10,108 12,99 5,94 14,94" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="114,116 118,123 126,123 120,128 122,136 114,131 106,136 108,128 102,123 110,123" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="28,110 30,115 35,115 31,118 32,123 28,120 24,123 25,118 21,115 26,115" fill="#1e1e24"/>
+          <polygon points="130,108 132,113 137,113 133,116 134,121 130,118 126,121 127,116 123,113 128,113" fill="#1e1e24"/>
+          <path d="M52,86 L42,92 L50,102 L51,126 C51,135 61,137 66,130 Q74,124 82,130 C87,137 97,135 97,126 L98,102 L108,94 L96,86 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M70,18 C69,8 76,7 77,15 C81,7 88,11 82,19 C104,22 117,39 117,58 C117,80 98,95 74,95 C50,95 31,80 31,58 C31,39 47,22 70,18 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="58" cy="61" r="2.9" fill="#1e1e24"/>
+          <circle cx="90" cy="61" r="2.9" fill="#1e1e24"/>
+          <ellipse cx="49" cy="67" rx="5.5" ry="3.2" fill="#f6adc6"/>
+          <ellipse cx="99" cy="67" rx="5.5" ry="3.2" fill="#f6adc6"/>
+          <path d="M70,66 Q74,72 78,66" fill="none" stroke="#1e1e24" stroke-width="2.5" stroke-linecap="round"/>
+          <g transform="translate(20, 48) rotate(-24)">
+            <rect x="0" y="0" width="13" height="10" rx="5" fill="#f3aac5" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="0" y="9" width="13" height="7" fill="#cfd4d8" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="0" y="16" width="13" height="38" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2.4"/>
+            <polygon points="0,54 13,54 6.5,67" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="4.5,63 8.5,63 6.5,67" fill="#1e1e24"/>
+          </g>
+          <g transform="translate(116, 62) rotate(32)">
+            <rect x="0" y="0" width="24" height="12" rx="2" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="0" y="12" width="24" height="24" rx="2" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.4"/>
+          </g>
+        </svg>
+      `,
+
+      cuteOpenBookHeartsBuddy: `
+        <svg class="w-32 h-28 sm:w-38 sm:h-32 overflow-visible" viewBox="0 0 160 135" aria-hidden="true">
+          <path d="M22,52 C18,46 10,49 13,56 C15,60 22,64 22,64 C22,64 29,60 31,56 C34,49 26,46 22,52 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2"/>
+          <path d="M126,34 C122,28 114,31 117,38 C119,42 126,46 126,46 C126,46 133,42 135,38 C138,31 130,28 126,34 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2"/>
+          <path d="M72,14 C71,6 77,5 78,12 C81,5 87,8 83,15 C101,18 112,32 112,48 C112,66 96,78 76,78 C56,78 40,66 40,48 C40,32 53,18 72,14 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M98,66 C108,58 116,64 108,74" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="62" cy="50" r="2.7" fill="#1e1e24"/>
+          <circle cx="90" cy="50" r="2.7" fill="#1e1e24"/>
+          <ellipse cx="54" cy="55" rx="5" ry="2.9" fill="#f6adc6"/>
+          <ellipse cx="98" cy="55" rx="5" ry="2.9" fill="#f6adc6"/>
+          <path d="M73,54 Q76,59 79,54" fill="none" stroke="#1e1e24" stroke-width="2.3" stroke-linecap="round"/>
+          <polygon points="18,116 76,126 134,116 128,74 76,82 24,74" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M26,70 Q51,66 76,75 L76,120 Q51,111 22,113 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M126,70 Q101,66 76,75 L76,120 Q101,111 130,113 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+          <ellipse cx="52" cy="72" rx="6.5" ry="5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4"/>
+          <path d="M34,84 Q42,82 50,84 Q58,86 66,84" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M32,94 Q42,92 52,94 Q60,96 66,94" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M86,84 Q94,82 104,84 Q112,86 118,84" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M86,94 Q96,92 106,94 Q114,96 120,94" fill="none" stroke="#1e1e24" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      `,
+
+      cuteRulerBuddy: `
+        <svg class="w-28 h-28 sm:w-32 sm:h-32 overflow-visible" viewBox="0 0 140 135" aria-hidden="true">
+          <path d="M104,22 C100,16 92,19 95,26 C97,30 104,34 104,34 C104,34 111,30 113,26 C116,19 108,16 104,22 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2"/>
+          <path d="M98,78 C114,78 116,104 100,106 Z" fill="#b8d8e8" stroke="#1e1e24" stroke-width="2.5"/>
+          <path d="M52,82 L50,118 C50,126 60,127 65,121 Q71,116 77,121 C82,127 92,126 92,118 L90,82 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M68,20 C67,11 73,10 74,17 C78,10 84,13 79,21 C99,24 111,39 111,56 C111,76 93,90 71,90 C49,90 31,76 31,56 C31,39 46,24 68,20 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="56" cy="59" r="2.8" fill="#1e1e24"/>
+          <circle cx="86" cy="59" r="2.8" fill="#1e1e24"/>
+          <ellipse cx="47" cy="65" rx="5.2" ry="3" fill="#f6adc6"/>
+          <ellipse cx="95" cy="65" rx="5.2" ry="3" fill="#f6adc6"/>
+          <path d="M68,64 Q71,69 75,64" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+          <g transform="translate(18, 62) rotate(-24)">
+            <rect x="0" y="0" width="15" height="54" rx="2" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2.5"/>
+            <line x1="0" y1="9" x2="6" y2="9" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="0" y1="18" x2="5" y2="18" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="0" y1="27" x2="6" y2="27" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="0" y1="36" x2="5" y2="36" stroke="#1e1e24" stroke-width="2"/>
+            <line x1="0" y1="45" x2="6" y2="45" stroke="#1e1e24" stroke-width="2"/>
+          </g>
+        </svg>
+      `,
+
+      pastelNotebook: `
+        <svg class="w-36 h-30 sm:w-44 sm:h-36 overflow-visible" viewBox="0 0 185 150" aria-hidden="true">
+          <polygon points="78,12 81,19 89,19 83,24 85,31 78,26 71,31 73,24 67,19 75,19" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="10,92 13,98 20,98 15,102 17,109 10,105 3,109 5,102 0,98 7,98" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="96,24 98,28 102,28 99,31 100,35 96,32 92,35 93,31 90,28 94,28" fill="#1e1e24"/>
+          <g transform="translate(92, 26)">
+            <path d="M0,16 L68,2 L76,8 L10,22 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+            <line x1="12" y1="17" x2="70" y2="5" stroke="#1e1e24" stroke-width="1.6"/>
+            <polygon points="0,16 10,22 10,114 0,106" fill="#f3cf68" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="10,22 78,10 80,104 10,114" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="24,32 64,26 65,52 25,58" fill="#ffffff" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="26" y1="86" x2="64" y2="81" stroke="#1e1e24" stroke-width="2" stroke-linecap="round"/>
+            <line x1="26" y1="92" x2="64" y2="87" stroke="#1e1e24" stroke-width="2" stroke-linecap="round"/>
+            <line x1="26" y1="98" x2="64" y2="93" stroke="#1e1e24" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(18, 30)">
+            <ellipse cx="44" cy="40" rx="40" ry="35" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6"/>
+            <g transform="translate(69, 12) rotate(28)">
+              <path d="M-2,0 C-15,-11 -20,4 -6,10 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M4,2 C17,-7 21,7 6,12 Z" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle cx="1" cy="4" r="3.8" fill="#f49ac1" stroke="#1e1e24" stroke-width="2.2"/>
+            </g>
+            <circle cx="30" cy="46" r="2.8" fill="#1e1e24"/>
+            <circle cx="58" cy="46" r="2.8" fill="#1e1e24"/>
+            <ellipse cx="22" cy="52" rx="5.5" ry="3.1" fill="#f6adc6"/>
+            <ellipse cx="66" cy="52" rx="5.5" ry="3.1" fill="#f6adc6"/>
+            <path d="M40,52 Q44,57 48,52" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="28" cy="106" rx="12" ry="6.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+            <ellipse cx="60" cy="106" rx="12" ry="6.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+            <path d="M14,68 Q29,68 44,77 L44,110 Q29,101 14,100 Z" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M74,68 Q59,68 44,77 L44,110 Q59,101 74,100 Z" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="41" y="76" width="6" height="34" rx="2" fill="#c3dfee" stroke="#1e1e24" stroke-width="2.2"/>
+            <circle cx="13" cy="80" r="6" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+            <circle cx="75" cy="80" r="6" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+          </g>
+        </svg>
+      `,
+
+      cuteCrayonNote: `
+        <svg class="w-32 h-26 sm:w-36 sm:h-30 overflow-visible" viewBox="0 0 150 120" aria-hidden="true">
+          <path d="M30,62 L126,62 L138,94 L122,110 L14,110 Z" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="122,110 128,94 138,94" fill="#2563eb" stroke="#1e1e24" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="52" y="93" width="66" height="3.5" rx="1.5" fill="#ffe28a" stroke="#1e1e24" stroke-width="1.4"/>
+          <g transform="translate(26, 14) rotate(-13)">
+            <rect x="0" y="0" width="18" height="7" rx="1.5" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2"/>
+            <rect x="0" y="7" width="18" height="58" fill="#f79c74" stroke="#1e1e24" stroke-width="2.2"/>
+            <line x1="0" y1="12" x2="18" y2="12" stroke="#1e1e24" stroke-width="1.6"/>
+            <line x1="0" y1="60" x2="18" y2="60" stroke="#1e1e24" stroke-width="1.6"/>
+            <rect x="5.5" y="17" width="7" height="38" rx="3.5" fill="#ffe28a" stroke="#1e1e24" stroke-width="1.8"/>
+            <rect x="0" y="65" width="18" height="6" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2"/>
+            <polygon points="3,71 15,71 11,83 7,83" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      `,
+
+      cuteGeometrySet: `
+        <svg class="w-32 h-26 sm:w-36 sm:h-30 overflow-visible" viewBox="0 0 150 120" aria-hidden="true">
+          <polygon points="10,28 134,34 86,98" fill="#cde09b" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="46,42 108,45 83,76" fill="#fcf4dc" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="24" y1="39" x2="28" y2="35" stroke="#1e1e24" stroke-width="1.6"/>
+          <line x1="34" y1="49" x2="38" y2="45" stroke="#1e1e24" stroke-width="1.6"/>
+          <line x1="44" y1="59" x2="48" y2="55" stroke="#1e1e24" stroke-width="1.6"/>
+          <line x1="54" y1="69" x2="58" y2="65" stroke="#1e1e24" stroke-width="1.6"/>
+          <line x1="64" y1="79" x2="68" y2="75" stroke="#1e1e24" stroke-width="1.6"/>
+          <g transform="translate(124, 6) rotate(38)">
+            <rect x="0" y="0" width="8" height="6" rx="2" fill="#d9edf7" stroke="#1e1e24" stroke-width="2"/>
+            <rect x="0" y="6" width="8" height="26" fill="#f79c74" stroke="#1e1e24" stroke-width="2.2"/>
+            <path d="M8,10 L13,10 L13,26" fill="none" stroke="#f79c74" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="0" y="32" width="8" height="28" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2"/>
+            <polygon points="0,60 8,60 4,71" fill="#f79c74" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      `,
+
+      cuteCaddyBuddy: `
+        <svg class="w-32 h-28 sm:w-36 sm:h-32 overflow-visible" viewBox="0 0 155 135" aria-hidden="true">
+          <polygon points="16,78 19,84 26,84 21,88 23,95 16,91 9,95 11,88 6,84 13,84" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="136,86 139,92 146,92 141,96 143,103 136,99 129,103 131,96 126,92 133,92" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <g transform="translate(64, 18)">
+            <path d="M22,68 L22,98 C22,106 46,106 48,94 L50,68 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M40,12 C39,4 45,3 46,10 C50,3 56,6 51,13 C69,16 80,30 80,46 C80,64 64,77 44,77 C24,77 8,64 8,46 C8,30 21,16 40,12 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="30" cy="48" r="2.8" fill="#1e1e24"/>
+            <circle cx="58" cy="48" r="2.8" fill="#1e1e24"/>
+            <ellipse cx="22" cy="54" rx="5.2" ry="3" fill="#f6adc6"/>
+            <ellipse cx="66" cy="54" rx="5.2" ry="3" fill="#f6adc6"/>
+            <path d="M40,53 Q44,58 48,53" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(26, 12)">
+            <g transform="rotate(-6 14 25)">
+              <polygon points="4,18 12,2 20,18" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="9,8 12,2 15,8" fill="#1e1e24"/>
+              <rect x="4" y="18" width="16" height="32" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2.4"/>
+            </g>
+            <g transform="translate(20, 0)">
+              <polygon points="4,18 12,2 20,18" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="9,8 12,2 15,8" fill="#1e1e24"/>
+              <rect x="4" y="18" width="16" height="32" fill="#e6afc6" stroke="#1e1e24" stroke-width="2.4"/>
+            </g>
+            <g transform="translate(40, 0) rotate(6 12 25)">
+              <polygon points="4,18 12,2 20,18" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+              <polygon points="9,8 12,2 15,8" fill="#1e1e24"/>
+              <rect x="4" y="18" width="16" height="32" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2.4"/>
+            </g>
+            <path d="M2,46 L62,46 L56,102 L8,102 Z" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          </g>
+          <ellipse cx="86" cy="86" rx="8" ry="5.5" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+          <g transform="translate(14, 102) rotate(11)">
+            <rect x="0" y="0" width="10" height="18" rx="4" fill="#f3aac5" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="10" y="0" width="10" height="18" fill="#cfd4d8" stroke="#1e1e24" stroke-width="2.4"/>
+            <rect x="20" y="0" width="52" height="18" fill="#e6afc6" stroke="#1e1e24" stroke-width="2.4"/>
+            <polygon points="72,0 72,18 86,9" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.4" stroke-linejoin="round"/>
+            <polygon points="81,6 81,12 86,9" fill="#1e1e24"/>
+          </g>
+        </svg>
+      `,
+
+      cuteLaptopBuddy: `
+        <svg class="w-32 h-28 sm:w-36 sm:h-30 overflow-visible" viewBox="0 0 155 125" aria-hidden="true">
+          <polygon points="16,78 19,84 26,84 21,88 23,95 16,91 9,95 11,88 6,84 13,84" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="132,48 135,54 142,54 137,58 139,65 132,61 125,65 127,58 122,54 129,54" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="8" y1="112" x2="146" y2="112" stroke="#1e1e24" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M70,16 C69,8 75,7 76,14 C80,7 86,10 81,17 C101,20 113,35 113,52 C113,71 95,84 73,84 C51,84 33,71 33,52 C33,35 48,20 70,16 Z" fill="#ffffff" stroke="#1e1e24" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="58" cy="56" r="2.8" fill="#1e1e24"/>
+          <circle cx="88" cy="56" r="2.8" fill="#1e1e24"/>
+          <ellipse cx="49" cy="62" rx="5.2" ry="3" fill="#f6adc6"/>
+          <ellipse cx="97" cy="62" rx="5.2" ry="3" fill="#f6adc6"/>
+          <path d="M69,61 Q73,66 77,61" fill="none" stroke="#1e1e24" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="44" y="74" width="58" height="38" rx="4" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.5"/>
+          <circle cx="73" cy="93" r="5.5" fill="#9fb2bf"/>
+          <rect x="42" y="109" width="62" height="5" rx="2" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2"/>
+          <path d="M22,114 C22,106 34,106 34,114 Z" fill="#d9edf7" stroke="#1e1e24" stroke-width="2.2"/>
+          <g transform="translate(114, 76)">
+            <polygon points="2,8 6,1 10,8" fill="#ffe28a" stroke="#1e1e24" stroke-width="2"/>
+            <rect x="2" y="8" width="8" height="12" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2"/>
+            <polygon points="10,8 14,1 18,8" fill="#ffe28a" stroke="#1e1e24" stroke-width="2"/>
+            <rect x="10" y="8" width="8" height="12" fill="#e6afc6" stroke="#1e1e24" stroke-width="2"/>
+            <polygon points="18,8 22,1 26,8" fill="#ffe28a" stroke="#1e1e24" stroke-width="2"/>
+            <rect x="18" y="8" width="8" height="12" fill="#c9e2ec" stroke="#1e1e24" stroke-width="2"/>
+            <polygon points="0,18 28,18 25,38 3,38" fill="#ffe28a" stroke="#1e1e24" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+        </svg>
+      `
+    };
+
+    /**
+     * Portada con "Razona UdeA" y "Con Vale Muriel" exclusivamente en ella
+     */
+    function heroDesignBlock(mainTitle, subPillText, compact = false) {
+      if (compact) {
+        return `
+          <div class="relative z-10 flex items-center justify-center gap-3 py-1 text-center">
+            <span class="inline-block w-3 h-3 rounded-full bg-[#f7b8c8] border-2 border-[#1e1e24]"></span>
+            <h2 class="font-display text-4xl lg:text-5xl font-bold leading-tight title-cute">
+              ${mainTitle}
+            </h2>
+            <span class="inline-block w-3 h-3 rounded-full bg-[#c9e29b] border-2 border-[#1e1e24]"></span>
+          </div>
+        `;
+      }
+      return `
+        ${CUTE_ART.coverBlobs}
+        <div class="relative z-10 flex-1 w-full h-full flex items-center justify-center">
+          <div class="absolute top-1 left-2 transition-transform duration-300 hover:scale-105">
+            <div class="w-56 h-40 [&>svg]:w-full [&>svg]:h-full">${CUTE_ART.coverAlarmAndPad}</div>
+          </div>
+          <div class="absolute top-0 right-2 transition-transform duration-300 hover:scale-105">
+            <div class="w-64 h-48 [&>svg]:w-full [&>svg]:h-full">${CUTE_ART.coverRocketPencilBuddy}</div>
+          </div>
+          <div class="absolute -bottom-6 left-2 transition-transform duration-300 hover:scale-105">
+            <div class="w-60 h-52 [&>svg]:w-full [&>svg]:h-full">${CUTE_ART.coverProtractorBuddy}</div>
+          </div>
+          <div class="absolute -bottom-6 right-2 transition-transform duration-300 hover:scale-105">
+            <div class="w-68 h-52 [&>svg]:w-full [&>svg]:h-full">${CUTE_ART.coverDeskCaddyBooks}</div>
+          </div>
+
+          <div class="relative z-10 flex flex-col items-center text-center max-w-3xl mx-auto px-6 py-5 rounded-[40px] cover-title-halo">
+            <span class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#f7b8c8] border-2 border-[#1e1e24] font-cute text-lg font-bold text-[#1e1e24] mb-3 shadow-[2px_3px_0_#1e1e24]">
+              ✦ Razona UdeA ✦
+            </span>
+            <h1 class="font-display text-[4.35rem] font-bold leading-[1.04] title-cute mb-5">
+              Lectura de tablas y<br/>gráficos estadísticos
+            </h1>
+            <div class="cover-creator-badge inline-flex items-center gap-2 px-7 py-2 rounded-full font-cute text-4xl font-bold">
+              <span>♡</span>
+              <span>${subPillText}</span>
+              <span>♡</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Auxiliares SVG de alta precisión para las láminas y gráficas estadísticas
+     */
+
+    // Función auxiliar para sectores de gráfica circular (ángulos en grados, 0° = arriba en sentido horario)
+    function buildPieSlicePath(cx, cy, r, startDeg, endDeg) {
+      const toRad = (deg) => ((deg - 90) * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(toRad(startDeg));
+      const y1 = cy + r * Math.sin(toRad(startDeg));
+      const x2 = cx + r * Math.cos(toRad(endDeg));
+      const y2 = cy + r * Math.sin(toRad(endDeg));
+      const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+      return `M ${cx},${cy} L ${x1.toFixed(2)},${y1.toFixed(2)} A ${r},${r} 0 ${largeArc},1 ${x2.toFixed(2)},${y2.toFixed(2)} Z`;
+    }
+
+    // Ejercicio 1: Gráfica circular de marcas de carros (Chevrolet 25%, Renault 40%, Mazda 20%, Otros X% o 15%)
+    function renderCarrosPieSVG(isSolution = false) {
+      const cx = 140, cy = 135, r = 118;
+      // Chevrolet: 0° a 90° (25%)
+      // Renault: 90° a 234° (40% = 144°)
+      // Mazda: 234° a 306° (20% = 72°)
+      // Otros: 306° a 360° (15% = 54°)
+      const sChev = buildPieSlicePath(cx, cy, r, 0, 90);
+      const sRen = buildPieSlicePath(cx, cy, r, 90, 234);
+      const sMaz = buildPieSlicePath(cx, cy, r, 234, 306);
+      const sOtr = buildPieSlicePath(cx, cy, r, 306, 360);
+
+      return `
+        <svg class="w-68 h-64 overflow-visible" viewBox="0 0 280 270" aria-hidden="true">
+          <path d="${sChev}" fill="#d6d9de" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+          <path d="${sRen}" fill="#9ea3aa" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+          <path d="${sMaz}" fill="#6e737b" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+          <path d="${sOtr}" fill="${isSolution ? "#2d8a56" : "#3b3f46"}" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+
+          <!-- Etiquetas centradas en cada sector -->
+          <text x="194" y="88" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14.5" font-weight="700" fill="#1e3a5f">Chevrolet</text>
+          <text x="194" y="106" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#1e3a5f">25%</text>
+
+          <text x="158" y="206" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#1e3a5f">Renault</text>
+          <text x="158" y="224" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15.5" font-weight="700" fill="#1e3a5f">40%</text>
+
+          <text x="64" y="132" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff">Mazda</text>
+          <text x="64" y="150" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#ffffff">20%</text>
+
+          <text x="106" y="64" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14.5" font-weight="700" fill="#ffffff">Otros</text>
+          <text x="106" y="82" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15" font-weight="700" fill="#ffffff">${isSolution ? "15%" : "X%"}</text>
+        </svg>
+      `;
+    }
+
+    // Ejercicio 2: Gráfica de barras de técnicas de dibujo (A=3, B=4, C=2, D=1, E=2,5)
+    function renderTecnicasBarrasSVG(isSolution = false) {
+      const x0 = 42, yBase = 216, unitH = 44, barW = 46, gap = 24;
+      const data = [
+        { lbl: "A", val: 3, txt: "3" },
+        { lbl: "B", val: 4, txt: "4" },
+        { lbl: "C", val: 2, txt: "2" },
+        { lbl: "D", val: 1, txt: "1" },
+        { lbl: "E", val: 2.5, txt: "2,5" }
+      ];
+
+      let gridLines = "";
+      for (let yVal = 1; yVal <= 4; yVal++) {
+        const y = yBase - yVal * unitH;
+        gridLines += `
+          <line x1="${x0}" y1="${y}" x2="395" y2="${y}" stroke="#e2e8f0" stroke-width="1.5"/>
+          <text x="24" y="${y + 5}" text-anchor="end" font-family="Fredoka, sans-serif" font-size="14" font-weight="700" fill="#64748b">${yVal}</text>
+        `;
+      }
+
+      let bars = "";
+      data.forEach((d, idx) => {
+        const x = x0 + 18 + idx * (barW + gap);
+        const h = d.val * unitH;
+        const y = yBase - h;
+        const isE = d.lbl === "E" && isSolution;
+        bars += `
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${isE ? "#2d8a56" : "#9ca3af"}"/>
+          <text x="${x + barW / 2}" y="${yBase + 24}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#1e3a5f">${d.lbl}</text>
+          ${isSolution ? `<text x="${x + barW / 2}" y="${y - 8}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="15.5" font-weight="700" fill="${isE ? "#2d8a56" : "#1e3a5f"}">${d.txt}</text>` : ""}
+        `;
+      });
+
+      return `
+        <svg class="w-full max-w-md h-64 overflow-visible" viewBox="0 0 410 250" aria-hidden="true">
+          ${gridLines}
+          ${bars}
+          <line x1="${x0}" y1="${yBase}" x2="395" y2="${yBase}" stroke="#1e3a5f" stroke-width="2.5"/>
+        </svg>
+      `;
+    }
+
+    // Ejercicio 6: Gráfica de barras dobles (Deportes de la empresa: Hombres rayado diagonal, Mujeres rayado horizontal)
+    function renderDeportesBarrasDoblesSVG(isSolution = false) {
+      const patIdDiag = isSolution ? "diagMenSol" : "diagMenEnun";
+      const patIdHoriz = isSolution ? "horizWomenSol" : "horizWomenEnun";
+      const xAxis = 48, yBase = 236, maxW = 456;
+      // Escala: 25 unidades = 18.5 px (275 -> 203.5 px)
+      const scale = 18.5 / 25;
+
+      const cats = [
+        { name: "Fútbol", m: 250, w: 25 },
+        { name: "Natación", m: 125, w: 175 },
+        { name: "Baloncesto", m: 125, w: 150 },
+        { name: "Ciclismo", m: 75, w: 50 },
+        { name: "Otros", m: 50, w: 25 }
+      ];
+
+      let grid = "";
+      for (let v = 25; v <= 275; v += 25) {
+        const y = yBase - v * scale;
+        grid += `
+          <line x1="${xAxis}" y1="${y.toFixed(1)}" x2="${maxW}" y2="${y.toFixed(1)}" stroke="#eef2f6" stroke-width="1.3"/>
+          <text x="${xAxis - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" fill="#64748b">${v}</text>
+        `;
+      }
+
+      let bars = "";
+      const barW = 28, groupGap = 80;
+      cats.forEach((c, i) => {
+        const gx = xAxis + 18 + i * groupGap;
+        const hm = c.m * scale;
+        const hw = c.w * scale;
+        const ym = yBase - hm;
+        const yw = yBase - hw;
+        const hiNat = isSolution && c.name === "Natación";
+
+        bars += `
+          <rect x="${gx}" y="${ym.toFixed(1)}" width="${barW}" height="${hm.toFixed(1)}" fill="url(#${patIdDiag})" stroke="${hiNat ? "#1b6b3a" : "#1e3a5f"}" stroke-width="${hiNat ? 2.6 : 1.8}"/>
+          <rect x="${gx + barW}" y="${yw.toFixed(1)}" width="${barW}" height="${hw.toFixed(1)}" fill="url(#${patIdHoriz})" stroke="#1e3a5f" stroke-width="1.8"/>
+          <text x="${gx + barW}" y="${yBase + 19}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a5f">${c.name}</text>
+          ${isSolution ? `<text x="${gx + barW / 2}" y="${(ym - 6).toFixed(1)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#2d8a56">${c.m}</text>` : ""}
+        `;
+      });
+
+      return `
+        <svg class="w-full max-w-lg h-68 overflow-visible" viewBox="0 0 472 264" aria-hidden="true">
+          <defs>
+            <pattern id="${patIdDiag}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="${isSolution ? "#cbe8d6" : "#ffffff"}"/>
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#1e3a5f" stroke-width="2.4"/>
+            </pattern>
+            <pattern id="${patIdHoriz}" width="8" height="6" patternUnits="userSpaceOnUse">
+              <rect width="8" height="6" fill="#ffffff"/>
+              <line x1="0" y1="3" x2="8" y2="3" stroke="#1e3a5f" stroke-width="1.8"/>
+            </pattern>
+          </defs>
+
+          <text x="${xAxis + 6}" y="16" font-family="Patrick Hand, sans-serif" font-size="14" font-weight="700" fill="#64748b">N.º de empleados</text>
+          ${grid}
+          ${bars}
+
+          <!-- Ejes -->
+          <line x1="${xAxis}" y1="22" x2="${xAxis}" y2="${yBase}" stroke="#1e3a5f" stroke-width="2.2"/>
+          <line x1="${xAxis}" y1="${yBase}" x2="${maxW}" y2="${yBase}" stroke="#1e3a5f" stroke-width="2.2"/>
+
+          <!-- Leyenda arriba a la derecha -->
+          <g transform="translate(362, 28)">
+            <rect x="0" y="0" width="22" height="14" fill="url(#${patIdDiag})" stroke="#1e3a5f" stroke-width="1.8"/>
+            <text x="28" y="12" font-family="Fredoka, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a5f">Hombres</text>
+            <rect x="0" y="22" width="22" height="14" fill="url(#${patIdHoriz})" stroke="#1e3a5f" stroke-width="1.8"/>
+            <text x="28" y="34" font-family="Fredoka, sans-serif" font-size="12.5" font-weight="700" fill="#1e3a5f">Mujeres</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    // Tabla compartida de los objetos de la maleta (Ejercicio 7 y Refuerzo 8)
+    function renderTablaMaletaHTML(highlightRows = []) {
+      const rows = [
+        { obj: "A", peso: 9, imp: 14 },
+        { obj: "B", peso: 7, imp: 29 },
+        { obj: "C", peso: 2, imp: 9 },
+        { obj: "D", peso: 5, imp: 17 },
+        { obj: "E", peso: 3, imp: 11 }
+      ];
+      return `
+        <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] bg-white text-base sm:text-lg font-bold">
+          <thead>
+            <tr class="bg-[#eef7ff] font-display text-[#1e3a5f]">
+              <th class="py-2 px-3 border border-[#1e3a5f]">Objeto</th>
+              <th class="py-2 px-3 border border-[#1e3a5f]">Peso (libras)</th>
+              <th class="py-2 px-3 border border-[#1e3a5f]">Importancia</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => {
+              const hi = highlightRows.includes(r.obj);
+              return `
+                <tr class="${hi ? "bg-[#cbe8d6] text-[#1b6b3a]" : ""}">
+                  <td class="py-2 px-3 border border-[#1e3a5f] font-display">${r.obj}</td>
+                  <td class="py-2 px-3 border border-[#1e3a5f]">${r.peso}</td>
+                  <td class="py-2 px-3 border border-[#1e3a5f]">${r.imp}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    /**
+     * Definición completa de las 24 diapositivas (sin fuentes en los ejercicios y sin guiones)
+     */
+    const slides = [
+      // 0: Portada principal
+      {
+        label: "Portada",
+        render: () => `
+          ${heroDesignBlock("Lectura de tablas y gráficos estadísticos", "Con Vale Muriel", false)}
+        `
+      },
+
+      // 1: Escena 1 - Gancho (gráficas en noticias y regla "SIN CHISME") + 3 objetivos
+      {
+        label: "1. Sin chisme y 3 objetivos",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("Lectura de tablas y gráficos", "", true)}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto w-full">
+              <!-- Gráficas en noticias y redes -->
+              <div class="kawaii-dashed-box p-4 flex items-center justify-center gap-4">
+                <svg class="w-24 h-24 shrink-0 overflow-visible" viewBox="0 0 110 105" aria-hidden="true">
+                  <rect x="8" y="10" width="94" height="84" rx="12" fill="#ffffff" stroke="#1e1e24" stroke-width="2.5"/>
+                  <rect x="20" y="54" width="14" height="28" rx="2" fill="#fca378" stroke="#1e1e24" stroke-width="2"/>
+                  <rect x="40" y="32" width="14" height="50" rx="2" fill="#bdd7e7" stroke="#1e1e24" stroke-width="2"/>
+                  <rect x="60" y="44" width="14" height="38" rx="2" fill="#c9e29b" stroke="#1e1e24" stroke-width="2"/>
+                  <rect x="80" y="22" width="12" height="60" rx="2" fill="#ffe58f" stroke="#1e1e24" stroke-width="2"/>
+                  <line x1="16" y1="82" x2="96" y2="82" stroke="#1e1e24" stroke-width="2.4"/>
+                </svg>
+                <div>
+                  <p class="font-display text-xl sm:text-2xl font-bold text-[#4a6fa5]">Noticias y examen</p>
+                  <p class="text-base sm:text-lg font-bold text-[#1e1e24]">¡De los puntos más fáciles de ganar si se leen con cuidado!</p>
+                </div>
+              </div>
+
+              <!-- Regla de oro: SIN CHISME -->
+              <div class="kawaii-dashed-box p-4 flex items-center justify-center gap-4">
+                <div class="w-20 h-20 rounded-full bg-[#f7b8c8] border-2 border-[#1e1e24] flex items-center justify-center shrink-0 font-display text-2xl font-bold text-[#1e1e24] shadow-[2px_3px_0_#1e1e24]">
+                  100%
+                </div>
+                <div>
+                  <p class="font-display text-xl sm:text-2xl font-bold text-[#e5865a]">Regla de oro: ¡SIN CHISME!</p>
+                  <p class="text-base sm:text-lg font-bold text-[#1e1e24]">Sacar conclusiones <span class="text-[#2d8a56]">exclusivamente</span> de la información presentada.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-base sm:text-lg">
+              <div class="doodle-card p-4 bg-white flex items-start gap-3">
+                <span class="w-9 h-9 rounded-full bg-[#f7b8c8] text-[#1e1e24] font-display font-bold flex items-center justify-center shrink-0 border-2 border-[#1e1e24]">01.</span>
+                <p class="font-bold text-[#1e1e24] leading-snug">Leer cualquier tabla o gráfica con un método de cuatro pasos</p>
+              </div>
+              <div class="doodle-card p-4 bg-white flex items-start gap-3">
+                <span class="w-9 h-9 rounded-full bg-[#c9e29b] text-[#1e1e24] font-display font-bold flex items-center justify-center shrink-0 border-2 border-[#1e1e24]">02.</span>
+                <p class="font-bold text-[#1e1e24] leading-snug">No caer en la trampa de "¿respecto a qué total?"</p>
+              </div>
+              <div class="doodle-card p-4 bg-white flex items-start gap-3">
+                <span class="w-9 h-9 rounded-full bg-[#bdd7e7] text-[#1e1e24] font-display font-bold flex items-center justify-center shrink-0 border-2 border-[#1e1e24]">03.</span>
+                <p class="font-bold text-[#1e1e24] leading-snug">Sacar porcentajes rápido, sin calculadora</p>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-end -mb-2">
+              ${CUTE_ART.cuteOpenBookHeartsBuddy}
+              ${CUTE_ART.cutePencilBuddy}
+            </div>
+          </div>
+        `
+      },
+
+      // 2: Escena 2 - Tipos de tablas y gráficos (teoria_tipos.png)
+      {
+        label: "2. Tipos de tablas y gráficos",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("Tipos de tablas y gráficos", "", true)}
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 my-auto">
+              <!-- 1. Tabla -->
+              <div class="doodle-card p-5 bg-white flex flex-col items-center justify-between text-center">
+                <svg class="w-40 h-40" viewBox="0 0 160 160" aria-hidden="true">
+                  <rect x="14" y="18" width="132" height="120" fill="#ffffff" stroke="#1e3a5f" stroke-width="2.4"/>
+                  <rect x="14" y="18" width="132" height="30" fill="#eef5fb"/>
+                  <rect x="14" y="18" width="44" height="120" fill="#eef5fb"/>
+                  <rect x="14" y="18" width="132" height="120" fill="none" stroke="#1e3a5f" stroke-width="2.4"/>
+                  <line x1="58" y1="18" x2="58" y2="138" stroke="#1e3a5f" stroke-width="2"/>
+                  <line x1="102" y1="18" x2="102" y2="138" stroke="#1e3a5f" stroke-width="2"/>
+                  <line x1="14" y1="48" x2="146" y2="48" stroke="#1e3a5f" stroke-width="2"/>
+                  <line x1="14" y1="78" x2="146" y2="78" stroke="#1e3a5f" stroke-width="2"/>
+                  <line x1="14" y1="108" x2="146" y2="108" stroke="#1e3a5f" stroke-width="2"/>
+                </svg>
+                <div>
+                  <p class="font-display text-2xl font-bold text-[#1e3a5f]">Tabla</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-600 mt-1">datos exactos;<br/>filas × columnas</p>
+                </div>
+              </div>
+
+              <!-- 2. Barras -->
+              <div class="doodle-card p-5 bg-white flex flex-col items-center justify-between text-center">
+                <svg class="w-40 h-40" viewBox="0 0 160 160" aria-hidden="true">
+                  <rect x="16" y="66" width="24" height="78" fill="#fde6d2" stroke="#1e3a5f" stroke-width="2.2"/>
+                  <rect x="50" y="24" width="24" height="120" fill="#dcecf8" stroke="#1e3a5f" stroke-width="2.2"/>
+                  <rect x="84" y="88" width="24" height="56" fill="#cbe8d6" stroke="#1e3a5f" stroke-width="2.2"/>
+                  <rect x="118" y="44" width="24" height="100" fill="#e8daf5" stroke="#1e3a5f" stroke-width="2.2"/>
+                </svg>
+                <div>
+                  <p class="font-display text-2xl font-bold text-[#1e3a5f]">Barras</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-600 mt-1">comparar<br/>cantidades</p>
+                </div>
+              </div>
+
+              <!-- 3. Circular -->
+              <div class="doodle-card p-5 bg-white flex flex-col items-center justify-between text-center">
+                <svg class="w-40 h-40" viewBox="0 0 160 160" aria-hidden="true">
+                  <path d="${buildPieSlicePath(80, 80, 62, 0, 142)}" fill="#dcecf8" stroke="#ffffff" stroke-width="2.5"/>
+                  <path d="${buildPieSlicePath(80, 80, 62, 142, 235)}" fill="#fde6d2" stroke="#ffffff" stroke-width="2.5"/>
+                  <path d="${buildPieSlicePath(80, 80, 62, 235, 308)}" fill="#cbe8d6" stroke="#ffffff" stroke-width="2.5"/>
+                  <path d="${buildPieSlicePath(80, 80, 62, 308, 360)}" fill="#e8daf5" stroke="#ffffff" stroke-width="2.5"/>
+                  <circle cx="80" cy="80" r="62" fill="none" stroke="#1e3a5f" stroke-width="2.2"/>
+                </svg>
+                <div>
+                  <p class="font-display text-2xl font-bold text-[#1e3a5f]">Circular</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-600 mt-1">partes de un todo<br/>(100% = 360°)</p>
+                </div>
+              </div>
+
+              <!-- 4. Líneas -->
+              <div class="doodle-card p-5 bg-white flex flex-col items-center justify-between text-center">
+                <svg class="w-40 h-40" viewBox="0 0 160 160" aria-hidden="true">
+                  <line x1="14" y1="138" x2="148" y2="138" stroke="#1e3a5f" stroke-width="2.4"/>
+                  <polyline points="22,114 54,82 86,98 118,38 144,24" fill="none" stroke="#d97724" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="22" cy="114" r="4.5" fill="#d97724"/>
+                  <circle cx="54" cy="82" r="4.5" fill="#d97724"/>
+                  <circle cx="86" cy="98" r="4.5" fill="#d97724"/>
+                  <circle cx="118" cy="38" r="4.5" fill="#d97724"/>
+                  <circle cx="144" cy="24" r="4.5" fill="#d97724"/>
+                </svg>
+                <div>
+                  <p class="font-display text-2xl font-bold text-[#1e3a5f]">Líneas</p>
+                  <p class="text-base sm:text-lg font-bold text-slate-600 mt-1">cambios en<br/>el tiempo</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-end -mb-2">
+              ${CUTE_ART.cuteGeometrySet}
+            </div>
+          </div>
+        `
+      },
+
+      // 3: Escena 3 - El método de los 4 pasos
+      {
+        label: "3. El método de los 4 pasos",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("El método de los 4 pasos", "", true)}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto w-full my-auto text-base sm:text-lg">
+              <div class="doodle-card p-5 bg-white flex items-start gap-4">
+                <span class="px-3.5 py-1.5 rounded-2xl bg-[#f7b8c8] border-2 border-[#1e1e24] font-display text-xl font-bold shrink-0">1. MIRA</span>
+                <p class="font-bold text-[#1e1e24]">Título, ejes, unidades y leyenda. ¿Son cantidades o porcentajes? ¿Qué significa cada color o trama?</p>
+              </div>
+
+              <div class="doodle-card p-5 bg-white flex items-start gap-4">
+                <span class="px-3.5 py-1.5 rounded-2xl bg-[#ffe58f] border-2 border-[#1e1e24] font-display text-xl font-bold shrink-0">2. PREGUNTA</span>
+                <p class="font-bold text-[#1e1e24]">Lee qué te piden y subraya el <strong>total de referencia</strong>: ¿de todos?, ¿de los hombres?, ¿de las mujeres?</p>
+              </div>
+
+              <div class="doodle-card p-5 bg-white flex items-start gap-4">
+                <span class="px-3.5 py-1.5 rounded-2xl bg-[#c9e29b] border-2 border-[#1e1e24] font-display text-xl font-bold shrink-0">3. CALCULA</span>
+                <p class="font-bold text-[#1e1e24]">Busca el dato exacto en la tabla o gráfica y usa los trucos del 10% y de las fracciones.</p>
+              </div>
+
+              <div class="doodle-card p-5 bg-white flex items-start gap-4">
+                <span class="px-3.5 py-1.5 rounded-2xl bg-[#bdd7e7] border-2 border-[#1e1e24] font-display text-xl font-bold shrink-0">4. VERIFICA</span>
+                <p class="font-bold text-[#1e1e24]">Revisa que los totales cuadren y comprueba las opciones con cuentas rápidas (¡sin chisme!).</p>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-end -mb-2">
+              ${CUTE_ART.cuteRulerBuddy}
+              ${CUTE_ART.cuteCaddyBuddy}
+            </div>
+          </div>
+        `
+      },
+
+      // 4: Escena 4 - La pregunta clave: ¿respecto a qué total? (teoria_respecto.png)
+      {
+        label: "4. ¿Respecto a qué total?",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("La pregunta clave: ¿respecto a qué total?", "", true)}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+              <div class="lg:col-span-6 doodle-card p-5 bg-white">
+                <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg sm:text-xl font-bold">
+                  <thead>
+                    <tr class="bg-[#eef5fb] font-display text-[#1e3a5f]">
+                      <th class="py-3.5 px-3 border border-[#1e3a5f]"></th>
+                      <th class="py-3.5 px-3 border border-[#1e3a5f]">Hombres</th>
+                      <th class="py-3.5 px-3 border border-[#1e3a5f]">Mujeres</th>
+                      <th class="py-3.5 px-3 border border-[#1e3a5f]">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="py-4 px-3 border border-[#1e3a5f] bg-[#eef5fb] font-display text-[#1e3a5f]">Radio</td>
+                      <td class="py-4 px-3 border border-[#1e3a5f] bg-[#fde6d2]">80</td>
+                      <td class="py-4 px-3 border border-[#1e3a5f] bg-[#dcecf8]">80</td>
+                      <td class="py-4 px-3 border border-[#1e3a5f]">160</td>
+                    </tr>
+                    <tr>
+                      <td class="py-4 px-3 border border-[#1e3a5f] bg-[#eef5fb] font-display text-[#1e3a5f]">Total</td>
+                      <td class="py-4 px-3 border border-[#1e3a5f] bg-[#fde6d2]">240</td>
+                      <td class="py-4 px-3 border border-[#1e3a5f] bg-[#dcecf8]">160</td>
+                      <td class="py-4 px-3 border border-[#1e3a5f]">400</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="lg:col-span-6 doodle-card p-6 bg-white space-y-3 text-lg font-bold">
+                <p class="font-display text-xl text-[#1e3a5f]">Un porcentaje siempre es "de algo":</p>
+                <p class="text-[#d97724]">• 80 hombres de 240 hombres ≈ <strong>33%</strong></p>
+                <p class="text-[#3b6ea5]">• 80 mujeres de 160 mujeres = <strong>50%</strong></p>
+                <p class="text-[#1e3a5f]">• 80 hombres de 400 personas = <strong>20%</strong></p>
+                <div class="p-3.5 rounded-2xl bg-[#f4faed] border-2 border-[#1e1e24] space-y-1">
+                  <p class="font-display text-xl text-[#2d8a56]">Mismo número (80), ¡tres porcentajes distintos!</p>
+                  <p class="text-[#1e3a5f]">Antes de calcular, pregunta: <strong>¿respecto a qué total?</strong></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 5: Escena 5 - Trucos para leer números rápido (teoria_trucos.png)
+      {
+        label: "5. Trucos para leer números rápido",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-3">
+            ${heroDesignBlock("Trucos para leer números rápido", "", true)}
+
+            <div class="space-y-3.5 my-auto max-w-5xl mx-auto w-full text-base sm:text-lg font-bold">
+              <!-- Bloque 1 -->
+              <div class="doodle-card p-4 bg-white space-y-1.5">
+                <p class="font-display text-xl text-[#1e3a5f]">1. Porcentajes sin calculadora</p>
+                <p class="text-slate-700">10% = dividir entre 10 &nbsp;·&nbsp; 5% = la mitad del 10% &nbsp;·&nbsp; 1% = dividir entre 100</p>
+                <p class="text-slate-700">25% = 1/4 &nbsp;·&nbsp; 20% = 1/5 &nbsp;·&nbsp; 50% = 1/2 &nbsp;·&nbsp; 75% = 3/4</p>
+                <p class="font-display text-xl text-[#d97724]">Si 40% son 200 personas → 10% son 50 → el 100% son 500</p>
+              </div>
+
+              <!-- Bloque 2 -->
+              <div class="doodle-card p-4 bg-white space-y-1">
+                <p class="font-display text-xl text-[#2d8a56]">2. Gráfica circular</p>
+                <p class="text-slate-700">Los porcentajes suman <strong>100%</strong> &nbsp;·&nbsp; el círculo completo son <strong>360°</strong> &nbsp;·&nbsp; <strong>1% = 3,6°</strong> &nbsp;·&nbsp; <strong>25% = 90°</strong></p>
+              </div>
+
+              <!-- Bloque 3 -->
+              <div class="doodle-card p-4 bg-white space-y-1">
+                <p class="font-display text-xl text-[#4a6fa5]">3. Tablas de doble entrada</p>
+                <p class="text-slate-700">Las filas y las columnas suman sus totales: <strong>empieza por la fila o columna donde falte un solo dato</strong>.</p>
+              </div>
+            </div>
+
+            <div class="flex justify-end -mb-2">
+              ${CUTE_ART.cuteLaptopBuddy}
+            </div>
+          </div>
+        `
+      },
+
+      // 6: Escena 6 - Errores frecuentes
+      {
+        label: "6. Errores frecuentes",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-4">
+            ${heroDesignBlock("Errores frecuentes", "", true)}
+
+            <div class="cute-panel p-5 sm:p-6 bg-[#fff5f7] my-auto">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-base sm:text-lg font-bold text-[#1e1e24]">
+                <div class="p-3.5 rounded-2xl bg-white border-2 border-[#1e1e24]">
+                  <span class="text-[#e5865a] font-display mr-1">(1)</span> Calcular el porcentaje con el total equivocado (del grupo vs. de todos).
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border-2 border-[#1e1e24]">
+                  <span class="text-[#e5865a] font-display mr-1">(2)</span> Comparar partes en lugar de totales: tener menos población rural no significa tener menos población total.
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border-2 border-[#1e1e24]">
+                  <span class="text-[#e5865a] font-display mr-1">(3)</span> No mirar la escala ni la leyenda (qué barra es de hombres y cuál de mujeres).
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border-2 border-[#1e1e24]">
+                  <span class="text-[#e5865a] font-display mr-1">(4)</span> Sumar porcentajes de grupos distintos como si fueran del mismo total.
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white border-2 border-[#1e1e24] md:col-span-2">
+                  <span class="text-[#e5865a] font-display mr-1">(5)</span> Responder con <strong>"chisme"</strong>: algo que suena lógico en la vida real, pero que la gráfica no dice.
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-end -mb-2">
+              ${CUTE_ART.cuteCrayonNote}
+              ${CUTE_ART.pastelNotebook}
+            </div>
+          </div>
+        `
+      },
+
+      // 7: Ejercicio 1 - Enunciado (Las marcas de carros)
+      {
+        label: "7. Ejercicio 1: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 1 · Las marcas de carros
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Gráfica circular | Nivel Básico
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                En la gráfica se ilustran los resultados de una encuesta sobre las marcas de carros preferidas por un grupo de personas.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                Si del total de encuestados 200 prefieren Renault, el número de personas que no prefieren Renault, Mazda ni Chevrolet es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 30</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 75</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 120</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 15</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-4 bg-white flex items-center justify-center">
+              ${renderCarrosPieSVG(false)}
+            </div>
+          </div>
+        `
+      },
+
+      // 8: Ejercicio 1 - Solución
+      {
+        label: "8. Ejercicio 1: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-6 doodle-card p-5 bg-white flex items-center justify-center">
+              ${renderCarrosPieSVG(true)}
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-6 bg-white space-y-4 text-center">
+              <p class="font-display text-xl sm:text-2xl font-bold text-[#1e3a5f]">
+                X = 100 − 25 − 40 − 20 = <span class="text-[#2d8a56]">15%</span>
+              </p>
+              <p class="font-display text-xl sm:text-2xl font-bold text-[#1e3a5f]">
+                40% → 200 &nbsp;·&nbsp; <span class="text-[#d97724]">10% → 50</span>
+              </p>
+              <p class="text-lg font-bold text-slate-600">
+                15% = 10% + 5% = 50 + 25
+              </p>
+              <div class="px-6 py-2.5 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] font-display text-2xl font-bold text-[#2d8a56]">
+                15% → 75 personas &nbsp;(Respuesta: B. 75)
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 9: Ejercicio 2 - Enunciado (Las técnicas de dibujo)
+      {
+        label: "9. Ejercicio 2: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 2 · Las técnicas de dibujo
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Gráfica de barras | Nivel Básico
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                Los estudiantes de un curso de dibujo respondieron una encuesta acerca de sus preferencias por una de 5 técnicas utilizadas. El siguiente gráfico de barras muestra el resultado de la encuesta.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                El porcentaje de la clase que prefiere la técnica E es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 15%</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 20%</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 5%</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 12%</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-5 bg-white flex items-center justify-center">
+              ${renderTecnicasBarrasSVG(false)}
+            </div>
+          </div>
+        `
+      },
+
+      // 10: Ejercicio 2 - Solución
+      {
+        label: "10. Ejercicio 2: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-6 doodle-card p-5 bg-white flex items-center justify-center">
+              ${renderTecnicasBarrasSVG(true)}
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-6 bg-white space-y-4 text-center">
+              <p class="font-display text-2xl font-bold text-[#1e3a5f]">
+                Total: 3 + 4 + 2 + 1 + 2,5 = 12,5
+              </p>
+              <p class="font-display text-2xl font-bold text-[#1e3a5f]">
+                E: 2,5 de 12,5 = <span class="text-[#d97724]">1/5</span>
+              </p>
+              <div class="px-6 py-2.5 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] font-display text-2xl font-bold text-[#2d8a56]">
+                1/5 = 20% &nbsp;→&nbsp; Respuesta: B. 20%
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 11: Ejercicio 3 - Enunciado (Los medios de información)
+      {
+        label: "11. Ejercicio 3: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-2.5 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 3 · Los medios de información
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Tabla de doble entrada | Nivel Intermedio
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center text-base">
+            <div class="lg:col-span-7 flex flex-col gap-2">
+              <p class="leading-snug text-base sm:text-lg">
+                El cuadro muestra los resultados obtenidos en una encuesta aplicada a 400 personas, con relación al principal medio utilizado para informarse sobre los sucesos diarios ocurridos en el país.
+              </p>
+              <p class="font-bold text-lg text-[#4a6fa5]">
+                De las afirmaciones siguientes, la única verdadera es:
+              </p>
+              <div class="space-y-1.5 font-bold text-sm sm:text-base">
+                <div class="px-3 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">A.</span> El 80% de la población encuestada son mujeres.</div>
+                <div class="px-3 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">B.</span> El 50% de los hombres utilizan como medio principal la televisión.</div>
+                <div class="px-3 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">C.</span> El porcentaje de los hombres y el de las mujeres referidos a su respectivo sexo, que utilizan como medio principal la radio, es igual.</div>
+                <div class="px-3 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">D.</span> El 20% de las mujeres utilizan como medio principal el periódico.</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 doodle-card p-4 bg-white">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-base sm:text-lg font-bold">
+                <thead>
+                  <tr class="bg-[#eef5fb] font-display text-[#1e3a5f]">
+                    <th class="py-2.5 px-2 border border-[#1e3a5f]">Medios</th>
+                    <th class="py-2.5 px-2 border border-[#1e3a5f]">Hombres</th>
+                    <th class="py-2.5 px-2 border border-[#1e3a5f]">Mujeres</th>
+                    <th class="py-2.5 px-2 border border-[#1e3a5f]">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-2 px-2 border border-[#1e3a5f] bg-[#f8fafc] font-display">Internet</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">10</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">20</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">30</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2 border border-[#1e3a5f] bg-[#f8fafc] font-display">Periódico</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">30</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">40</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">70</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2 border border-[#1e3a5f] bg-[#f8fafc] font-display">Radio</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">80</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">80</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">160</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2 border border-[#1e3a5f] bg-[#f8fafc] font-display">Televisión</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">120</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">20</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">140</td>
+                  </tr>
+                  <tr class="bg-[#eef5fb] font-display text-[#1e3a5f]">
+                    <td class="py-2.5 px-2 border border-[#1e3a5f]">Total</td>
+                    <td class="py-2.5 px-2 border border-[#1e3a5f]">240</td>
+                    <td class="py-2.5 px-2 border border-[#1e3a5f]">160</td>
+                    <td class="py-2.5 px-2 border border-[#1e3a5f]">400</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+
+      // 12: Ejercicio 3 - Solución
+      {
+        label: "12. Ejercicio 3: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-5 doodle-card p-5 bg-white">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg font-bold">
+                <thead>
+                  <tr class="bg-[#eef5fb] font-display text-[#1e3a5f]">
+                    <th class="py-2.5 px-2 border border-[#1e3a5f]">Medios</th>
+                    <th class="py-2.5 px-2 border border-[#1e3a5f]">Hombres</th>
+                    <th class="py-2.5 px-2 border border-[#1e3a5f]">Mujeres</th>
+                    <th class="py-2.5 px-2 border border-[#1e3a5f]">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-2 px-2 border border-[#1e3a5f] font-display">Internet</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">10</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">20</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">30</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2 border border-[#1e3a5f] font-display">Periódico</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">30</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">40</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">70</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2 border border-[#1e3a5f] font-display">Radio</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f] bg-[#fde6d2]">80</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f] bg-[#fde6d2]">80</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">160</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 px-2 border border-[#1e3a5f] font-display">Televisión</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f] bg-[#cbe8d6] text-[#1b6b3a] font-display">120</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">20</td>
+                    <td class="py-2 px-2 border border-[#1e3a5f]">140</td>
+                  </tr>
+                  <tr class="bg-[#eef5fb] font-display text-[#1e3a5f]">
+                    <td class="py-2.5 px-2 border border-[#1e3a5f]">Total</td>
+                    <td class="py-2.5 px-2 border border-[#1e3a5f] bg-[#cbe8d6] text-[#1b6b3a]">240</td>
+                    <td class="py-2.5 px-2 border border-[#1e3a5f]">160</td>
+                    <td class="py-2.5 px-2 border border-[#1e3a5f]">400</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="lg:col-span-7 doodle-card p-6 bg-white space-y-3 text-lg font-bold">
+              <div class="p-3 rounded-2xl bg-[#fff5f7] border-2 border-[#1e1e24]">
+                <strong>A.</strong> Mujeres: 160 de 400 = 40% &nbsp;<span class="text-[#e55b52]">✕</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#cbe8d6] border-2 border-[#1e1e24] text-[#1b6b3a]">
+                <strong>B.</strong> TV en hombres: 120 de 240 = 50% &nbsp;<span class="font-display">✓ ¡Verdadera!</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#fff5f7] border-2 border-[#1e1e24]">
+                <strong>C.</strong> Radio: 80 de 240 ≈ 33% vs. 80 de 160 = 50% &nbsp;<span class="text-[#e55b52]">✕</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#fff5f7] border-2 border-[#1e1e24]">
+                <strong>D.</strong> Periódico en mujeres: 40 de 160 = 25% &nbsp;<span class="text-[#e55b52]">✕</span>
+              </div>
+              <div class="text-center font-display text-2xl text-[#2d8a56] pt-1">
+                Respuesta: B
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 13: Ejercicio 4 - Enunciado (El candidato X)
+      {
+        label: "13. Ejercicio 4: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 4 · El candidato X
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Completar una tabla | Nivel Intermedio
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                El cuadro muestra el resultado de una encuesta, realizada a un grupo de 50 personas, acerca de las preferencias por un candidato X.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                Los números que deben ocupar las casillas A, B, C, D son, respectivamente:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">A.</span> 18, 4, 18, 28</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">B.</span> 20, 2, 18, 30</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">C.</span> 15, 7, 14, 25</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">D.</span> 16, 6, 14, 26</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-5 bg-white">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg font-bold">
+                <thead>
+                  <tr class="bg-[#eef5fb] font-display text-[#1e3a5f] text-base">
+                    <th class="py-3 px-2 border border-[#1e3a5f]"></th>
+                    <th class="py-3 px-2 border border-[#1e3a5f]">Partidarios de X</th>
+                    <th class="py-3 px-2 border border-[#1e3a5f]">No partidarios de X</th>
+                    <th class="py-3 px-2 border border-[#1e3a5f]">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#eef5fb] font-display text-[#1e3a5f]">Mujeres</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] font-display text-xl text-[#d97724]">A</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] font-display text-xl text-[#d97724]">B</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">22</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#eef5fb] font-display text-[#1e3a5f]">Hombres</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">10</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] font-display text-xl text-[#d97724]">C</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">28</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#eef5fb] font-display text-[#1e3a5f]">Total</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] font-display text-xl text-[#d97724]">D</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">20</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">50</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+
+      // 14: Ejercicio 4 - Solución
+      {
+        label: "14. Ejercicio 4: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-6 doodle-card p-5 bg-white">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg font-bold">
+                <thead>
+                  <tr class="bg-[#eef5fb] font-display text-[#1e3a5f] text-base">
+                    <th class="py-3 px-2 border border-[#1e3a5f]"></th>
+                    <th class="py-3 px-2 border border-[#1e3a5f]">Partidarios de X</th>
+                    <th class="py-3 px-2 border border-[#1e3a5f]">No partidarios de X</th>
+                    <th class="py-3 px-2 border border-[#1e3a5f]">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#eef5fb] font-display text-[#1e3a5f]">Mujeres</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#cbe8d6] font-display text-[#1b6b3a]">A = 20</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#cbe8d6] font-display text-[#1b6b3a]">B = 2</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">22</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#eef5fb] font-display text-[#1e3a5f]">Hombres</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">10</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#cbe8d6] font-display text-[#1b6b3a]">C = 18</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">28</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#eef5fb] font-display text-[#1e3a5f]">Total</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f] bg-[#cbe8d6] font-display text-[#1b6b3a]">D = 30</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">20</td>
+                    <td class="py-3.5 px-3 border border-[#1e3a5f]">50</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-6 bg-white space-y-2.5 text-lg font-bold">
+              <p><strong>1.º Hombres:</strong> 10 + C = 28 &nbsp;→&nbsp; <span class="text-[#2d8a56] font-display">C = 18</span></p>
+              <p><strong>2.º No partidarios:</strong> B + 18 = 20 &nbsp;→&nbsp; <span class="text-[#2d8a56] font-display">B = 2</span></p>
+              <p><strong>3.º Mujeres:</strong> A + 2 = 22 &nbsp;→&nbsp; <span class="text-[#2d8a56] font-display">A = 20</span></p>
+              <p><strong>4.º Partidarios:</strong> D = 20 + 10 = <span class="text-[#2d8a56] font-display">30</span> &nbsp;(30 + 20 = 50 ✓)</p>
+              <div class="px-5 py-2 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] text-center font-display text-xl text-[#2d8a56] mt-2">
+                Respuesta: B. 20, 2, 18, 30
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 15: Ejercicio 5 - Enunciado (Colombia y Venezuela)
+      {
+        label: "15. Ejercicio 5: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 5 · Colombia y Venezuela
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Tabla con porcentajes | Nivel Intermedio
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-6 flex flex-col gap-2.5">
+              <p class="leading-relaxed">
+                En la tabla se muestran valores aproximados de la población rural y el porcentaje que este valor representa respecto a la población total en Colombia y Venezuela.
+              </p>
+              <p class="font-bold text-lg text-[#4a6fa5]">
+                Comparando las poblaciones totales, se puede afirmar que, aproximadamente, la población de Venezuela es:
+              </p>
+              <div class="space-y-2 mt-1 font-bold text-base">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">A.</span> 18 millones menos que la población de Colombia</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">B.</span> Igual a la población de Colombia</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">C.</span> 10 millones menos que la población de Colombia</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-1.5">D.</span> 5 millones menos que la población de Colombia</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 doodle-card p-5 bg-white">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg font-bold">
+                <thead>
+                  <tr class="bg-[#eef5fb] font-display text-[#1e3a5f] text-base">
+                    <th class="py-3 px-3 border border-[#1e3a5f]"></th>
+                    <th class="py-3 px-3 border border-[#1e3a5f]">Población rural</th>
+                    <th class="py-3 px-3 border border-[#1e3a5f]">% de población rural respecto a la población total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-4 px-3 border border-[#1e3a5f] bg-[#fffbeb] font-display text-[#1e3a5f]">Colombia</td>
+                    <td class="py-4 px-3 border border-[#1e3a5f]">12'000.000</td>
+                    <td class="py-4 px-3 border border-[#1e3a5f] text-[#d97724] font-display">25%</td>
+                  </tr>
+                  <tr>
+                    <td class="py-4 px-3 border border-[#1e3a5f] bg-[#eef7ff] font-display text-[#1e3a5f]">Venezuela</td>
+                    <td class="py-4 px-3 border border-[#1e3a5f]">1'500.000</td>
+                    <td class="py-4 px-3 border border-[#1e3a5f] text-[#4a6fa5] font-display">5%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+
+      // 16: Ejercicio 5 - Solución
+      {
+        label: "16. Ejercicio 5: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center gap-4 my-auto">
+            <div class="doodle-card p-5 bg-white w-full max-w-4xl">
+              <table class="w-full text-center border-collapse border-2 border-[#1e3a5f] text-lg font-bold">
+                <thead>
+                  <tr class="bg-[#eef5fb] font-display text-[#1e3a5f]">
+                    <th class="py-2.5 px-3 border border-[#1e3a5f]">País</th>
+                    <th class="py-2.5 px-3 border border-[#1e3a5f]">Población rural</th>
+                    <th class="py-2.5 px-3 border border-[#1e3a5f]">% rural</th>
+                    <th class="py-2.5 px-3 border border-[#1e3a5f] bg-[#cbe8d6] text-[#1b6b3a]">Población TOTAL (100%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-3 px-3 border border-[#1e3a5f] font-display">Colombia</td>
+                    <td class="py-3 px-3 border border-[#1e3a5f]">12 millones</td>
+                    <td class="py-3 px-3 border border-[#1e3a5f]">25% = 1/4</td>
+                    <td class="py-3 px-3 border border-[#1e3a5f] bg-[#f4faed] font-display text-xl text-[#2d8a56]">12 × 4 = 48 millones</td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 px-3 border border-[#1e3a5f] font-display">Venezuela</td>
+                    <td class="py-3 px-3 border border-[#1e3a5f]">1,5 millones</td>
+                    <td class="py-3 px-3 border border-[#1e3a5f]">5% = 1/20</td>
+                    <td class="py-3 px-3 border border-[#1e3a5f] bg-[#f4faed] font-display text-xl text-[#2d8a56]">1,5 × 20 = 30 millones</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="px-6 py-2.5 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] text-center font-bold text-lg sm:text-2xl text-[#2d8a56]">
+              48 − 30 = 18 millones menos &nbsp;→&nbsp; Respuesta: A
+            </div>
+          </div>
+        `
+      },
+
+      // 17: Ejercicio 6 - Enunciado (Los deportes de la empresa)
+      {
+        label: "17. Ejercicio 6: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 6 · Los deportes de la empresa
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Barras dobles | Nivel Intermedio
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center text-base sm:text-lg">
+            <div class="lg:col-span-5 flex flex-col gap-2.5">
+              <p class="leading-relaxed">
+                Todos los empleados de una empresa respondieron a una encuesta para averiguar qué modalidad deportiva les gustaría practicar en sus ratos libres. Cada uno eligió una única modalidad.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                Si se elige aleatoriamente uno de los hombres de esta empresa, la probabilidad de que haya elegido natación es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 7/20</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 22/41</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 1/6</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 1/5</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 doodle-card p-4 bg-white flex items-center justify-center">
+              ${renderDeportesBarrasDoblesSVG(false)}
+            </div>
+          </div>
+        `
+      },
+
+      // 18: Ejercicio 6 - Solución
+      {
+        label: "18. Ejercicio 6: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center my-auto">
+            <div class="lg:col-span-7 doodle-card p-4 bg-white flex items-center justify-center">
+              ${renderDeportesBarrasDoblesSVG(true)}
+            </div>
+
+            <div class="lg:col-span-5 doodle-card p-6 bg-white space-y-3.5 text-center">
+              <p class="font-display text-xl font-bold text-[#1e3a5f]">
+                Solo hombres:
+              </p>
+              <p class="font-display text-xl font-bold text-[#1e3a5f]">
+                250 + 125 + 125 + 75 + 50 = <span class="text-[#d97724]">625</span>
+              </p>
+              <p class="font-display text-xl font-bold text-[#2d8a56]">
+                Natación (hombres): 125
+              </p>
+              <div class="px-5 py-2.5 rounded-full bg-[#c9e29b]/70 border-2 border-[#1e1e24] font-display text-2xl font-bold text-[#2d8a56]">
+                125 / 625 = 1/5 &nbsp;(Respuesta: D)
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 19: Ejercicio 7 - Enunciado (La maleta del viajero)
+      {
+        label: "19. Ejercicio 7: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#ffe58f] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              EJERCICIO 7 · La maleta del viajero
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Tabla y decisión | Nivel Avanzado
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-7 flex flex-col gap-2.5">
+              <p class="leading-relaxed">
+                En una maleta de <strong>12 libras</strong> de capacidad, un viajero debe empacar algunos objetos cuyos pesos y valores de importancia se dan en la tabla. A mayor valor de importancia, más importante es el objeto para el viajero.
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                Si desea elegir la menor cantidad de objetos que llenen completamente la maleta, de modo que la suma de sus valores de importancia sea máxima, debe elegir:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> A y B</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> B y D</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> A y E</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> A y C</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 doodle-card p-5 bg-white flex flex-col items-center gap-3">
+              ${renderTablaMaletaHTML([])}
+              <span class="px-4 py-1 rounded-full bg-[#ffe58f] border-2 border-[#1e1e24] font-display text-base font-bold">
+                Capacidad de la maleta: 12 libras
+              </span>
+            </div>
+          </div>
+        `
+      },
+
+      // 20: Ejercicio 7 - Solución
+      {
+        label: "20. Ejercicio 7: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-5 doodle-card p-5 bg-white">
+              ${renderTablaMaletaHTML(["B", "D"])}
+            </div>
+
+            <div class="lg:col-span-7 doodle-card p-6 bg-white space-y-3.5 text-lg font-bold">
+              <p class="font-display text-xl text-[#1e3a5f]">
+                Ningún objeto pesa 12 lb solo → mínimo 2 objetos
+              </p>
+              <p class="text-slate-600">Parejas que suman exactamente 12 libras:</p>
+              <div class="p-3 rounded-2xl bg-[#fffbeb] border-2 border-[#1e1e24]">
+                • <strong>A + E</strong> = 9 + 3 = 12 lb &nbsp;→&nbsp; importancia: 14 + 11 = <strong>25</strong>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#cbe8d6] border-2 border-[#1e1e24] text-[#1b6b3a]">
+                • <strong>B + D</strong> = 7 + 5 = 12 lb &nbsp;→&nbsp; importancia: 29 + 17 = <strong class="font-display text-xl">46 ✓</strong>
+              </div>
+              <div class="text-center font-display text-2xl text-[#2d8a56] pt-1">
+                Respuesta: B. B y D
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 21: Refuerzo 8 - Enunciado (La maleta, sin límite de objetos)
+      {
+        label: "21. Refuerzo 8: Enunciado",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 w-full bg-[#fca378] text-[#1e1e24] rounded-2xl px-4 py-3 border-2 border-[#1e1e24] flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="font-display text-lg sm:text-2xl font-bold">
+              REFUERZO 8 · La maleta, sin límite de objetos
+            </div>
+            <div class="text-sm sm:text-base font-bold bg-white px-3 py-0.5 rounded-full border-2 border-[#1e1e24]">
+              Tabla y decisión | Nivel Avanzado
+            </div>
+          </div>
+
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center text-base sm:text-lg">
+            <div class="lg:col-span-7 flex flex-col gap-3">
+              <p class="leading-relaxed">
+                Con la misma tabla de la maleta de <strong>12 libras</strong> del ejercicio anterior:
+              </p>
+              <p class="font-bold text-lg sm:text-xl text-[#4a6fa5]">
+                Si el viajero desea utilizar totalmente la capacidad de la maleta, sin importar la cantidad de objetos, la mayor suma de valores de importancia que podría generar es:
+              </p>
+              <div class="grid grid-cols-2 gap-2.5 mt-1 font-bold">
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">A.</span> 55</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">B.</span> 49</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">C.</span> 46</div>
+                <div class="px-3.5 py-2 rounded-2xl bg-white border-2 border-[#1e1e24]"><span class="text-[#e5865a] mr-2">D.</span> 60</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 doodle-card p-5 bg-white flex flex-col items-center gap-3">
+              ${renderTablaMaletaHTML([])}
+              <span class="px-4 py-1 rounded-full bg-[#ffe58f] border-2 border-[#1e1e24] font-display text-base font-bold">
+                Capacidad de la maleta: 12 libras
+              </span>
+            </div>
+          </div>
+        `
+      },
+
+      // 22: Refuerzo 8 - Solución
+      {
+        label: "22. Refuerzo 8: Solución",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+            <div class="lg:col-span-5 doodle-card p-5 bg-white">
+              ${renderTablaMaletaHTML(["B", "C", "E"])}
+            </div>
+
+            <div class="lg:col-span-7 doodle-card p-6 bg-white space-y-3 text-lg font-bold">
+              <p class="font-display text-xl text-[#1e3a5f]">
+                Todas las combinaciones que suman exactamente 12 lb:
+              </p>
+              <div class="p-3 rounded-2xl bg-[#fffbeb] border-2 border-[#1e1e24]">
+                • <strong>A + E</strong> (9 + 3 = 12 lb) &nbsp;→&nbsp; importancia = <strong>25</strong>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#eef7ff] border-2 border-[#1e1e24]">
+                • <strong>B + D</strong> (7 + 5 = 12 lb) &nbsp;→&nbsp; importancia = <strong>46</strong>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#cbe8d6] border-2 border-[#1e1e24] text-[#1b6b3a]">
+                • <strong>B + C + E</strong> (7 + 2 + 3 = 12 lb) &nbsp;→&nbsp; 29 + 9 + 11 = <strong class="font-display text-xl">49 ✓</strong>
+              </div>
+              <div class="text-center font-display text-2xl text-[#2d8a56] pt-1">
+                Respuesta: B. 49
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 23: Escena 7 - Cierre: Resumen y Reto
+      {
+        label: "23. Cierre: Resumen y Reto",
+        render: () => `
+          ${PASTEL_BLOBS}
+          <div class="relative z-10 flex-1 flex flex-col justify-between gap-5">
+            ${heroDesignBlock("Tablas y gráficos: resumen y reto", "", true)}
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center my-auto">
+              <div class="lg:col-span-5 doodle-card p-5 bg-white space-y-3">
+                <p class="text-sm uppercase font-bold text-[#4a6fa5]">Tres ideas clave</p>
+                <div class="p-3 rounded-2xl bg-[#fffbeb] border-2 border-[#1e1e24] font-display text-base sm:text-lg font-bold">
+                  1. Mira, pregunta, calcula y verifica
+                </div>
+                <div class="p-3 rounded-2xl bg-[#eef7ff] border-2 border-[#1e1e24] font-display text-base sm:text-lg font-bold">
+                  2. Pregunta siempre: ¿respecto a qué total?
+                </div>
+                <div class="p-3 rounded-2xl bg-[#f4faed] border-2 border-[#1e1e24] font-display text-base sm:text-lg font-bold">
+                  3. ¡Sin chisme! Solo lo que dice la gráfica
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 kawaii-dashed-box p-6 sm:p-8">
+                <div class="inline-block px-3.5 py-1 rounded-full bg-[#f7b8c8] text-[#1e1e24] border-2 border-[#1e1e24] font-bold text-sm mb-3">
+                  RETO FINAL
+                </div>
+                <p class="font-bold text-xl sm:text-2xl leading-relaxed text-[#1e1e24]">
+                  En una encuesta a 300 personas, el 35% prefiere café. En una gráfica circular, ¿cuántos grados ocupa esa porción y cuántas personas son?
+                </p>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-end -mb-2">
+              ${CUTE_ART.cuteCrayonNote}
+              ${CUTE_ART.pastelNotebook}
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentSlide = 0;
+
+    const slideContainer = document.getElementById("slideContainer");
+    const slideCounter = document.getElementById("slideCounter");
+    const slideJump = document.getElementById("slideJump");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const touchZone = document.getElementById("touchZone");
+
+    // Poblar selector desplegable
+    slides.forEach((s, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = s.label;
+      slideJump.appendChild(opt);
+    });
+
+    function renderSlide(index) {
+      try {
+        currentSlide = Math.max(0, Math.min(index, slides.length - 1));
+        slideContainer.classList.remove("slide-enter");
+        void slideContainer.offsetWidth;
+        slideContainer.innerHTML = slides[currentSlide].render();
+        slideContainer.classList.add("slide-enter");
+
+        slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+        slideJump.value = currentSlide;
+
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === slides.length - 1;
+        prevBtn.classList.toggle("opacity-45", currentSlide === 0);
+        nextBtn.classList.toggle("opacity-45", currentSlide === slides.length - 1);
+      } catch (err) {
+        slideContainer.innerHTML = `
+          <div class="p-6 text-center text-[#e55b52] font-bold">
+            Error al cargar la diapositiva.
+          </div>
+        `;
+      }
+    }
+
+    prevBtn.addEventListener("click", () => renderSlide(currentSlide - 1));
+    nextBtn.addEventListener("click", () => renderSlide(currentSlide + 1));
+    slideJump.addEventListener("change", (e) => renderSlide(Number(e.target.value)));
+
+    // Soporte de teclado
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
+        renderSlide(currentSlide + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        renderSlide(currentSlide - 1);
+      }
+    });
+
+    // Soporte táctil por deslizamiento horizontal
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    touchZone.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    touchZone.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length === 1) {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) renderSlide(currentSlide + 1);
+          else renderSlide(currentSlide - 1);
+        }
+      }
+    }, { passive: true });
+
+    // Escalado automático para mantener siempre una relación exacta 16:9 (1280 x 720)
+    const STAGE_WIDTH = 1280;
+    const STAGE_HEIGHT = 720;
+    const stageViewport = document.getElementById("stageViewport");
+    const recordModeBtn = document.getElementById("recordModeBtn");
+    const exitRecordBtn = document.getElementById("exitRecordBtn");
+
+    function fitStage16x9() {
+      const style = window.getComputedStyle(touchZone);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const availW = Math.max(240, touchZone.clientWidth - padX);
+      const availH = Math.max(135, touchZone.clientHeight - padY);
+
+      const scale = Math.min(availW / STAGE_WIDTH, availH / STAGE_HEIGHT);
+      stageViewport.style.width = `${Math.round(STAGE_WIDTH * scale)}px`;
+      stageViewport.style.height = `${Math.round(STAGE_HEIGHT * scale)}px`;
+      slideContainer.style.transform = `scale(${scale})`;
+    }
+
+    function setRecordingMode(active) {
+      document.body.classList.toggle("recording-mode", active);
+      exitRecordBtn.classList.toggle("hidden", !active);
+      requestAnimationFrame(fitStage16x9);
+    }
+
+    recordModeBtn.addEventListener("click", () => {
+      setRecordingMode(true);
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    });
+
+    exitRecordBtn.addEventListener("click", () => {
+      setRecordingMode(false);
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("recording-mode")) {
+        setRecordingMode(false);
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && document.body.classList.contains("recording-mode")) {
+        setRecordingMode(false);
+      }
+      fitStage16x9();
+    });
+
+    window.addEventListener("resize", fitStage16x9);
+    if (window.ResizeObserver) {
+      new ResizeObserver(fitStage16x9).observe(touchZone);
+    }
+
+    // Inicializar primera diapositiva y ajustar proporción 16:9
+    renderSlide(0);
+    fitStage16x9();
+  </script>
+</body>
+</html>
